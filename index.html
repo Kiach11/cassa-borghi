@@ -94,6 +94,7 @@ tr.now td{background:var(--sun);color:var(--onsun);padding-inline:6px}
 #toast{position:fixed;left:12px;right:12px;top:10px;pointer-events:none;margin:auto;max-width:520px;background:#1c1517;color:#fff;border:1px solid #ffffff40;padding:12px 16px;border-radius:10px;z-index:20;font-weight:500}
 #toast[hidden]{display:none}#toast.bad{background:#fff;color:#8e1a27;border:2px solid #a81f2d}
 /* tabellone */
+.cardx{border:2px solid var(--ink);border-radius:10px;padding:9px 14px;text-align:center;background:var(--bg);max-width:34em}.cardx small{display:block}.cardx strong{font:700 1.25em/1.15 "Barlow Condensed",sans-serif}
 .bscroll{overflow:auto;margin:14px 0;border-radius:8px}
 .bd{container-type:inline-size;display:grid;grid-template:1.25fr repeat(9,1fr) 1.25fr/1.25fr repeat(9,1fr) 1.25fr;gap:2px;background:var(--line);border:2px solid var(--line);border-radius:8px;width:100%;aspect-ratio:.86;overflow:hidden}
 .bd.big{width:1040px;aspect-ratio:1.25}
@@ -190,9 +191,13 @@ const CARTE=[
 ['i','Riparazioni: 25 per casa, 100 per albergo',{h:25,al:100}],
 ['i','Avanza tra Visso e Gradara: affitto 10 volte i dadi',{near:'societa'}],
 ['i','Avanza al Piccolo Borgo più vicino: affitto doppio',{near:'stazione'}],
+['i','Avanza al Piccolo Borgo più vicino: affitto doppio (seconda copia)',{near:'stazione'}],
 ['i','Avanza fino al Via: incassi 200',{in:200,sq:0}],
 ['i','Avanza fino a Esanatoglia',{via:16}],
-['i','Avanza fino a un\'altra casella',{via:-1}],
+['i','Avanza fino a Petritoli',{via:2}],
+['i','Avanza fino a Offagna',{via:6}],
+['i','Avanza fino a Pergola',{via:27}],
+['i','Torna indietro di 3 caselle',{back:3}],
 ['i','Esci gratis di prigione',{jail:1}],
 ['i','Vai in prigione',{go:'va in prigione, senza passare dal Via'}],
 ['p','Compleanno: ricevi 10 da ogni giocatore',{ask:10}],
@@ -215,11 +220,13 @@ const CASE=32,ALB=12,COL=[0,1,2,3,4,5,6,7].map(n=>`var(--p${n})`);
 // Tabellone: numero = borgo (posizione in BO), testo = casella speciale
 const SQ=['Via',0,'Probabilità',1,'Arcevia',2,3,'Imprevisti',4,5,'Prigione',6,7,8,9,10,11,'Probabilità',12,13,'Parcheggio',14,'Imprevisti',15,16,17,18,19,20,21,'In prigione!',22,23,'Probabilità',24,25,'Imprevisti',26,'Grottammare',27];
 const sqN=k=>typeof SQ[k]==='number'?BO[SQ[k]][0]:SQ[k];
-const PAN={prop:'Proprietari, case e ipoteche',ped:'Pedine',borghi:'Borghi, serie ed edifici',affitti:'Affitti incassati e pagati',redditizi:'Borghi più redditizi',dadi:'Numeri usciti ai dadi',caselle:'Caselle più visitate',mosse:'Ultime mosse'};
-const norm=s=>{const d={wins:[],pos:{},jl:{},vp:{},pm:'off',sr:{},sp:{},br:{},top:null,dc:Array(11).fill(0),land:{},h:[],tv:{v:0,on:{prop:true,ped:true,borghi:true,redditizi:true,mosse:true}}};for(const k in d)if(s[k]===undefined)s[k]=d[k];return s};
+const PAN={prop:'Proprietari, case e ipoteche',prezzi:'Prezzi',ped:'Pedine',dado:'Ultimo lancio di dadi',carta:'Ultima carta pescata',asta:'Asta in corso',borghi:'Borghi, serie ed edifici',affitti:'Affitti incassati e pagati',redditizi:'Borghi più redditizi',dadi:'Numeri usciti ai dadi',caselle:'Caselle più visitate',mosse:'Ultime mosse'};
+const PNEW={prezzi:true,dado:true,asta:true,carta:true};
+const norm=s=>{const d={dk:[],jh:[],cd:{},cf:{},lc:null,wins:[],pos:{},jl:{},vp:{},pm:'off',sr:{},sp:{},br:{},top:null,dc:Array(11).fill(0),land:{},h:[],tv:{v:0,on:{prop:true,ped:true,borghi:true,redditizi:true,mosse:true}}};for(const k in d)if(s[k]===undefined)s[k]=d[k];s.tv.on={...PNEW,...s.tv.on};return s};
 const val=(s,p)=>s.ps[p].cash+mine(s,p).reduce((t,i)=>t+(s.mo[i]?mortV(s,i):cp(s,i).price)+lvl(s,i)*(cp(s,i).h||0),0);
-const toJail=(s,p)=>{s.pos[p]=10;s.jl[p]={n:0};s.land[30]=(s.land[30]||0)+1};
-function goTo(s,p,k,fwd){const o=s.pos[p]||0;if(k===30)return toJail(s,p);if(fwd&&k<o)s.vp[p]=1;delete s.jl[p];s.pos[p]=k;s.land[k]=(s.land[k]||0)+1}
+const relJail=s=>{const t=Object.values(s.ps).reduce((t,q)=>t+q.jail,0);while(s.jh.length>t)s.jh.shift()};
+const toJail=(s,p)=>{delete s.cf[p];s.pos[p]=10;s.jl[p]={n:0};s.land[30]=(s.land[30]||0)+1};
+function goTo(s,p,k,fwd){const o=s.pos[p]||0;delete s.cf[p];if(k===30)return toJail(s,p);if(fwd&&k<o)s.vp[p]=1;delete s.jl[p];s.pos[p]=k;s.land[k]=(s.land[k]||0)+1}
 function freed(s,p){const j=s.jl[p];if(!j)return;delete s.jl[p];if(j.t)goTo(s,p,10+j.t,1)}
 function rentStat(s,i,from,to,n){s.sr[to]=(s.sr[to]||0)+n;s.sp[from]=(s.sp[from]||0)+n;const b=s.br[i]||[0,0];s.br[i]=[b[0]+n,b[1]+1];if(!s.top||n>s.top.n)s.top={n,i,from,to}}
 function track(s){if(s.st==='lobby')return;const x=Object.keys(s.ps),q=[...x.map(p=>s.ps[p].cash),...x.map(p=>val(s,p))],l=s.h.at(-1);if(l&&l.join()===q.join())return;s.h.push(q);if(s.h.length>300)s.h=s.h.filter((a,i)=>i%2===0||i===s.h.length-1)}
@@ -303,11 +310,11 @@ function act(s,who,a){
  case'giveAll':{const n=amtOk(a.amt),o=alive(s).filter(q=>q!==p);pay(s,p,n*o.length);o.forEach(q=>s.ps[q].cash+=n);note(s,`${P.n} paga ${M(n)} a ogni giocatore`);break}
  case'askAll':{const n=amtOk(a.amt);alive(s).filter(q=>q!==p).forEach(q=>s.asks.push({id:'a'+(++s.k),from:q,to:p,amt:n,why:'carta'}));note(s,`${P.n} chiede ${M(n)} a ogni giocatore`);break}
  case'ask':{const n=amtOk(a.amt);other(a.to);s.asks.push({id:'a'+(++s.k),from:a.to,to:p,amt:n,why:''});note(s,`${P.n} chiede ${M(n)} a ${nm(a.to)}`);break}
- case'rent':{const o=s.own[i];if(o===p)fail('È già tua: niente affitto.');const n=rent(s,i,a.dice,a.card);pay(s,p,n);s.ps[o].cash+=n;rentStat(s,i,p,o,n);
+ case'rent':{const o=s.own[i];if(o===p)fail('È già tua: niente affitto.');const n=rent(s,i,a.dice,a.card);pay(s,p,n);s.ps[o].cash+=n;rentStat(s,i,p,o,n);delete s.cf[p];
   const k=s.asks.findIndex(x=>x.from===p&&x.i===i);if(k>=0)s.asks.splice(k,1);
   note(s,`${P.n} paga ${M(n)} di affitto a ${nm(o)} per ${c.n}`);break}
  case'askRent':{isMine();other(a.to);const n=rent(s,i,a.dice,a.card);if(s.asks.some(x=>x.i===i&&x.from===a.to))fail('Hai già chiesto questo affitto.');s.asks.push({id:'a'+(++s.k),from:a.to,to:p,amt:n,i,why:'affitto di '+c.n});note(s,`${P.n} chiede l'affitto di ${c.n} a ${nm(a.to)}: ${M(n)}`);break}
- case'payAsk':{const x=s.asks.find(x=>x.id===a.id)||fail('Richiesta non più valida.');own(x.from);pay(s,x.from,x.amt);s.ps[x.to].cash+=x.amt;if(x.i!=null)rentStat(s,x.i,x.from,x.to,x.amt);s.asks=s.asks.filter(y=>y!==x);note(s,`${nm(x.from)} paga ${M(x.amt)} a ${nm(x.to)}${x.why?' ('+x.why+')':''}`);break}
+ case'payAsk':{const x=s.asks.find(x=>x.id===a.id)||fail('Richiesta non più valida.');own(x.from);pay(s,x.from,x.amt);s.ps[x.to].cash+=x.amt;if(x.i!=null){rentStat(s,x.i,x.from,x.to,x.amt);delete s.cf[x.from]}s.asks=s.asks.filter(y=>y!==x);note(s,`${nm(x.from)} paga ${M(x.amt)} a ${nm(x.to)}${x.why?' ('+x.why+')':''}`);break}
  case'noAsk':{const x=s.asks.find(x=>x.id===a.id)||fail('Richiesta non più valida.');if(![x.from,x.to].includes(who.p))bank();s.asks=s.asks.filter(y=>y!==x);note(s,`Richiesta annullata: ${M(x.amt)} da ${nm(x.from)} a ${nm(x.to)}`);break}
  case'build':{isMine();if(!c.str)fail('Qui non si costruisce.');if(!full(s,i))fail('Serve la serie completa di questo colore.');
   const g=inG(c.g);if(g.some(j=>s.mo[j]))fail('Una strada della serie è ipotecata.');const l=lvl(s,i);if(l===5)fail("C'è già un albergo.");
@@ -323,7 +330,7 @@ function act(s,who,a){
  case'lift':isMine();if(!s.mo[i])fail('Non è ipotecata.');pay(s,p,liftV(s,i));delete s.mo[i];s.dues=s.dues.filter(d=>d.i!==i);note(s,`${P.n} riscatta ${c.n} per ${M(liftV(s,i))}`);break;
  case'keep':{isMine();const d=s.dues.find(d=>d.i===i&&d.p===p)||fail('Niente da pagare.');pay(s,p,fee(s,i));s.dues=s.dues.filter(x=>x!==d);note(s,`${P.n} tiene ipotecata ${c.n} e paga ${M(fee(s,i))}`);break}
  case'jailGet':if(Object.values(s.ps).reduce((t,q)=>t+q.jail,0)>=2)fail('Le 2 carte "Uscite gratis di prigione" sono già assegnate.');P.jail++;note(s,`${P.n} riceve una carta "Uscite gratis di prigione"`);break;
- case'jailUse':if(!P.jail)fail('Non hai questa carta.');P.jail--;freed(s,p);note(s,`${P.n} usa la carta "Uscite gratis di prigione"`);break;
+ case'jailUse':if(!P.jail)fail('Non hai questa carta.');P.jail--;relJail(s);freed(s,p);note(s,`${P.n} usa la carta "Uscite gratis di prigione"`);break;
  case'repairs':{const h=amtOk(a.h,0),al=amtOk(a.al,0);let n=0;mine(s,p).forEach(j=>{const l=lvl(s,j);n+=l===5?al:l*h});if(!n)fail('Nessun edificio: non paghi nulla.');pay(s,p,n);note(s,`${P.n} paga ${M(n)} di riparazioni`);break}
  case'trade':{other(a.to);const f=(x,q)=>{const r={cash:amtOk(x.cash||0,0),jail:amtOk(x.jail||0,0),props:[...new Set(x.props)]};r.props.forEach(j=>canMove(s,j,q));if(q===p&&avail(s,q)<r.cash)fail(`Non hai ${M(r.cash)}.`);if(s.ps[q].jail<r.jail)fail(`${nm(q)} non ha abbastanza carte prigione.`);return r};
   const g=f(a.give,p),t=f(a.get,a.to);if(!g.cash&&!g.jail&&!g.props.length&&!t.cash&&!t.jail&&!t.props.length)fail('Lo scambio è vuoto.');
@@ -351,16 +358,26 @@ function act(s,who,a){
   const pr=mine(s,p);
   if(to){s.ps[to].cash+=P.cash;s.ps[to].jail+=P.jail;pr.forEach(j=>giveProp(s,j,to));note(s,`${P.n} è in bancarotta: tutto passa a ${nm(to)}`)}
   else{pr.forEach(j=>{delete s.own[j];delete s.mo[j]});note(s,`${P.n} è in bancarotta verso la Banca`)}
-  P.cash=0;P.jail=0;P.out=1;const al=alive(s);
+  P.cash=0;P.jail=0;P.out=1;relJail(s);delete s.cd[p];delete s.cf[p];const al=alive(s);
   if(al.length===1){s.st='end';s.win=al[0];s.q=[];note(s,`${nm(al[0])} vince la partita!`)}
   else if(!to&&pr.length){s.q.push(...pr);openAuc(s,s.q.shift())}break}
  case'adj':{const n=Number(String(a.amt).trim());if(!Number.isInteger(n)||!n||Math.abs(n)>1e6)fail('Scrivi una cifra valida, per esempio 50 o -50.');if(P.cash+n<0)fail('La correzione porterebbe il saldo sotto zero.');P.cash+=n;note(s,`Correzione del Banchiere: ${n>0?'aggiunti':'tolti'} ${M(Math.abs(n))} a ${P.n}`);break}
- case'card':{const k=CARTE[a.c]||fail('Carta sconosciuta.'),e=k[2],go=x=>act(s,who,{p,...x}),why=k[1].split(':')[0];
-  if(e.in){if(e.sq===0){s.pos[p]=0;s.land[0]=(s.land[0]||0)+1;delete s.jl[p]}go({t:'in',amt:e.in,why})}else if(e.out)go({t:'out',amt:e.out,why});else if(e.all)go({t:'giveAll',amt:e.all});else if(e.ask)go({t:'askAll',amt:e.ask});
-  else if(e.h)go({t:'repairs',h:e.h,al:e.al});else if(e.jail)go({t:'jailGet'});else if(e.go){toJail(s,p);note(s,`${P.n} ${e.go}`)}
-  else if(e.via){if(a.sq!=null){goTo(s,p,sqOk(a.sq),1);note(s,`${P.n} avanza fino a ${sqN(a.sq)} con una carta`)}else if(a.via)go({t:'in',amt:200,why:'passaggio dal Via con una carta'});else note(s,`${P.n} si sposta con una carta`)}else fail('Scegli la casella dove sei arrivato.');break}
+ case'draw':{if(!['i','p'].includes(a.m))fail('Mazzo sconosciuto.');if(s.cd[p]!=null)fail('Prima applica la carta che hai già pescato.');
+  const all=CARTE.map((k,c)=>c).filter(c=>CARTE[c][0]===a.m&&!(CARTE[c][2].jail&&s.jh.includes(a.m)));let left=all.filter(c=>!s.dk.includes(c));
+  if(!left.length){s.dk=s.dk.filter(c=>CARTE[c][0]!==a.m);left=all}
+  const c=left[Math.min(left.length-1,Math.floor(Math.max(0,+a.r||0)*left.length))];s.dk.push(c);s.cd[p]=c;s.lc={p,c};note(s,`${P.n} pesca ${a.m==='i'?'un Imprevisto':'una Probabilità'}: ${CARTE[c][1]}`);break}
+ case'card':{const k=CARTE[a.c]||fail('Carta sconosciuta.'),e=k[2],go=x=>act(s,who,{p,...x}),why=k[1].split(':')[0],on=s.pm!=='off',o=s.pos[p]||0;
+  if(s.cd[p]!=null&&s.cd[p]!==a.c)fail('Prima applica la carta che hai già pescato.');
+  if(e.in){if(e.sq===0){s.pos[p]=0;s.land[0]=(s.land[0]||0)+1;delete s.jl[p];delete s.cf[p]}go({t:'in',amt:e.in,why})}else if(e.out)go({t:'out',amt:e.out,why});else if(e.all)go({t:'giveAll',amt:e.all});else if(e.ask)go({t:'askAll',amt:e.ask});
+  else if(e.h){if(mine(s,p).some(j=>lvl(s,j)))go({t:'repairs',h:e.h,al:e.al});else note(s,`${P.n} non ha edifici da riparare`)}
+  else if(e.jail){if(s.jh.includes(k[0]))fail('Questa carta è già in mano a un giocatore.');go({t:'jailGet'});s.jh.push(k[0])}
+  else if(e.go){toJail(s,p);note(s,`${P.n} ${e.go}`)}
+  else if(e.near){if(on){const q=inG(e.near).map(i=>SQ.indexOf(i)),n=q.find(x=>x>o)??q[0];goTo(s,p,n,1);note(s,`${P.n} avanza fino a ${sqN(n)} con una carta`)}else note(s,`${P.n} avanza ${e.near==='stazione'?'al Piccolo Borgo più vicino':'tra Visso e Gradara'}`);s.cf[p]=e.near}
+  else if(e.back){if(on){const n=(o-e.back+40)%40;goTo(s,p,n,0);note(s,`${P.n} torna indietro fino a ${sqN(n)}`)}else note(s,`${P.n} torna indietro di ${e.back} caselle`)}
+  else if(e.via!=null){const n=SQ.indexOf(e.via);if(on){goTo(s,p,n,1);note(s,`${P.n} avanza fino a ${sqN(n)} con una carta`)}else{delete s.cf[p];if(a.via)go({t:'in',amt:200,why:'passaggio dal Via con una carta'});else note(s,`${P.n} avanza fino a ${sqN(n)} con una carta`)}}
+  delete s.cd[p];if(!s.lc||s.lc.c!==a.c||s.lc.p!==p)s.lc={p,c:a.c};break}
  case'roll':{const d=a.d;if(!Array.isArray(d)||d.length!==2||d.some(x=>!Number.isInteger(x)||x<1||x>6))fail('Lancio non valido.');const o=s.dice,db=d[0]===d[1];
-  const n=a.x?0:db?(o&&o.p===p&&o.n<3?o.n:0)+1:0;s.dice={p,d,n,x:!!a.x,id:++s.k};const tot=d[0]+d[1],J=s.jl[p];let mv='';if(!a.x)s.dc[tot-2]++;
+  const n=a.x?0:db?(o&&o.p===p&&o.n<3?o.n:0)+1:0;s.dice={p,d,n,x:!!a.x,id:++s.k};if(!a.x){s.lc=null;if(s.pm==='off')delete s.cf[p]}const tot=d[0]+d[1],J=s.jl[p];let mv='';if(!a.x)s.dc[tot-2]++;
   if(s.pm==='auto'&&!a.x){
    if(J){s.dice.n=0;if(J.t)fail(`Prima paga 50 per uscire di prigione, poi avanzi di ${J.t}.`);
     if(db){goTo(s,p,10+tot,1);mv=`. Doppio: esce di prigione e va a ${sqN(s.pos[p])}`}else{J.n++;if(J.n>=3){J.t=tot;mv='. Terzo tentativo: paga 50 e avanza'}else mv=`. Resta in prigione (tentativo ${J.n} di 3)`}}
@@ -428,7 +445,7 @@ const myId=()=>{const x=doc?.m?.[net.uid];return x&&!'?*'.includes(x[0])?x:null}
 let asPlayer=false,auto=null,zoom=false,loc=null,fin='c';
 const isView=()=>doc?.m?.[net.uid]==='*'&&!asPlayer;
 const wide=()=>matchMedia('(min-width:900px) and (orientation:landscape)').matches;
-const mySh=()=>{try{return JSON.parse(store.get('cdb-show'))||{prop:true,ped:true,borghi:true}}catch{return{prop:true}}};
+const mySh=()=>{let x;try{x=JSON.parse(store.get('cdb-show'))}catch{}return{...PNEW,...(x||{prop:true,ped:true,borghi:true})}};
 const show=()=>{if(!isView())return mySh();if(!loc||loc.v!==S.tv.v)loc={v:S.tv.v,on:{...S.tv.on}};return loc.on};
 const whoI=p=>`<span class="who"><i style="background:${col(p)}"></i>${nm(p)}</span>`;
 const ini=p=>esc([...S.ps[p].n][0].toUpperCase()),inkOf=p=>[0,5,6,7].includes(S.ps[p].c)?'#fff':'#1c1517';
@@ -489,6 +506,7 @@ function todos(p){
   else h+=`<div class="row">${[...new Set([min,u.hi+10,u.hi+50])].filter(n=>n>=min).map(n=>btn(M(n),'bid',{amt:n,...ref},'main')).join('')}</div><div class="row" style="margin-top:8px">${inp('bid','Altra offerta')}${btn('Offri','bid',ref)}${btn('Mi ritiro','pass')}</div>`}
   if(isBank())h+=btn(u.by?'Chiudi e assegna a '+nm(u.by):'Chiudi senza vendere','aucEnd',{},'link');h+='</div>'}
  if(S.vp[p])h+=`<div class="todo"><p><strong>${p===myId()?'Sei passato':nm(p)+' è passato'} dal Via.</strong></p><div class="row">${btn('Incassa 200 M','in',{amt:200,why:'passaggio dal Via',via:1},'main')}${btn('Già incassati','viaNo')}</div></div>`;
+ if(S.cd[p]!=null){const k=CARTE[S.cd[p]];h+=`<div class="todo"><p class="mut">${k[0]==='i'?'Imprevisti':'Probabilità'}${p===myId()?'':', '+nm(p)}</p><h3>${esc(k[1].replace(' (seconda copia)',''))}</h3>${btn('Applica l\'effetto','pick',{c:S.cd[p]},'main')}</div>`}
  S.wins.filter(w=>w.p===p).forEach(w=>{const x=spots(S,p,w.b);h+=`<div class="todo"><p><strong>Hai vinto ${w.b==='casa'?'la casa':"l'albergo"}.</strong> ${x.length?'Dove lo costruisci?':'Non hai più strade adatte.'}</p><div class="row">${x.length?x.map(i=>btn(esc(cp(S,i).n),'place',{i},'main')).join(''):btn('Restituisci e riprendi i soldi','unplace')}</div></div>`});
  S.dues.filter(d=>d.p===p).forEach(d=>h+=`<div class="todo"><p>Hai ricevuto <strong>${esc(cp(S,d.i).n)}</strong> ipotecata: decidi subito.</p><div class="row">${btn('Riscatta: '+M(liftV(S,d.i)),'lift',{i:d.i},'main')}${btn('Tieni ipotecata: '+M(fee(S,d.i)),'keep',{i:d.i})}</div></div>`);
  S.asks.filter(x=>x.from===p).forEach(x=>h+=`<div class="todo"><p><strong>${nm(x.to)} ti chiede ${M(x.amt)}</strong>${x.why?' ('+esc(x.why)+')':''}</p><div class="row">${btn('Paga '+M(x.amt),'payAsk',{id:x.id},'main')}${btn('Rifiuta','noAsk',{id:x.id})}</div></div>`);
@@ -499,7 +517,7 @@ function here(p){
  if(S.pm==='off'||S.st!=='play'||S.ps[p].out)return'';const k=S.pos[p]||0,x=SQ[k],J=S.jl[p];let a='';
  if(J)a=btn(J.t?`Pago 50 e avanzo di ${J.t}`:'Pago 50 ed esco','out',{amt:50,why:'uscita di prigione',jail:1},'main')+(S.ps[p].jail?btn('Uso la carta','jailUse'):'');
  else if(typeof x==='number'){const o=S.own[x];a=btn(!o?'Compra o asta':o===p?'Apri':S.mo[x]?'Vedi: è ipotecata':'Paga l\'affitto','prop',{i:x},o===p?'':'main')}
- else if(x==='Probabilità'||x==='Imprevisti')a=btn('Ho pescato la carta','deckAt',{m:x[0]==='P'?'p':'i'},'main');
+ else if(x==='Probabilità'||x==='Imprevisti')a=btn('Pesca dall\'app','draw',{m:x[0]==='P'?'p':'i'},'main')+btn('Pescata a mano','deckAt',{m:x[0]==='P'?'p':'i'});
  else if(k===4)a=btn('Pago 200','out',{amt:200,why:'Alla scoperta di Arcevia'},'main');else if(k===38)a=btn('Pago 100','out',{amt:100,why:'Viaggio di lusso a Grottammare'},'main');
  return`<div class="here"><p>${p===myId()?'Sei':nm(p)+' è'} ${J?'<strong>in prigione</strong>'+(J.n?`, tentativi falliti: ${J.n}`:''):`su <strong>${esc(k===10?'Prigione, solo in transito':sqN(k))}</strong>`}</p><div class="row">${a}${btn('Sposta la pedina','sheet',{s:'move'})}</div></div>`}
 const top5=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
@@ -517,9 +535,10 @@ function board(inner=''){
  return`<div class="bscroll" id="bs"><div class="bd${zoom?' big':''}">${SQ.map((x,k)=>{
   const[c,w]=k<=10?[11-k,11]:k<=20?[1,21-k]:k<=30?[k-19,1]:[11,k-29],pr=typeof x==='number',ow=pr&&o.prop?S.own[x]:null,pz=pr?cp(S,x).price:k===4?-200:k===38?-100:0,l=pr&&o.prop?lvl(S,x):0,ab={Via:'Via',Probabilità:'P','Imprevisti':'?',Arcevia:'−200',Grottammare:'−100',Prigione:'Trans.',Parcheggio:'Parch.','In prigione!':'Prig.'};
   const pw=o.ped&&S.pm!=='off'&&S.st!=='lobby'?alive(S).filter(p=>(S.pos[p]||0)===k):[],t=sqN(k)+(ow?', di '+S.ps[ow].n:'')+(l?l===5?', albergo':`, ${l} case`:'')+(pw.length?', pedine: '+pw.map(p=>S.ps[p].n).join(', '):'');
-  return`<button class="sq${ow?' tk':''}${pr?'':' spec'}${pr&&o.prop&&S.mo[x]?' mo':''}" data-a="sq" data-k="${k}" style="grid-area:${w}/${c}${ow?`;--o:${col(ow)}`:''}" aria-label="${esc(t)}" title="${esc(t)}">${pr?`<span class="band" style="background:${GR[BO[x][1]][1]}">${l===5?'<s class="h"></s>':'<s></s>'.repeat(l)}</span>`:''}<span class="nm sh1"><span>${esc(sqN(k))}</span><em>${pr?'':ab[x]}</em></span>${pz||ow?`<span class="ft"><span class="pr">${pz?M(pz):''}</span>${ow?`<span class="ow" style="color:${inkOf(ow)}"><em>${ini(ow)}</em><span>${nm(ow)}</span></span>`:''}</span>`:''}${pw.length?`<span class="pw">${pw.map(p=>`<i${S.jl[p]?' class="jl"':''} style="background:${col(p)};color:${inkOf(p)}">${ini(p)}</i>`).join('')}</span>`:''}</button>`}).join('')}<div class="mid">${inner}</div></div></div>`}
-const diceBox=()=>{const d=S.dice,nw=d&&lastDie!==null&&d.id!==lastDie;lastDie=d?d.id:0;return d?`<div class="dice${nw?' new':''}">${die(d.d[0])+die(d.d[1])}<p><strong>${nm(d.p)}: ${d.d[0]+d.d[1]}</strong>${d.n===3?'. In prigione!':d.n?'. Doppio!':''}</p></div>`:''};
-const aucBox=()=>S.auc?`<div class="todo" style="margin:0"><h3>Asta: ${esc(aucName(S,S.auc))}</h3>${S.auc.by?`<strong>${M(S.auc.hi)}</strong>, ${nm(S.auc.by)}`:'Si parte da 10 M'}</div>`:'';
+  return`<button class="sq${ow?' tk':''}${pr?'':' spec'}${pr&&o.prop&&S.mo[x]?' mo':''}" data-a="sq" data-k="${k}" style="grid-area:${w}/${c}${ow?`;--o:${col(ow)}`:''}" aria-label="${esc(t)}" title="${esc(t)}">${pr?`<span class="band" style="background:${GR[BO[x][1]][1]}">${l===5?'<s class="h"></s>':'<s></s>'.repeat(l)}</span>`:''}<span class="nm sh1"><span>${esc(sqN(k))}</span><em>${pr?'':ab[x]}</em></span>${pz&&o.prezzi||ow?`<span class="ft"><span class="pr">${pz&&o.prezzi?M(pz):''}</span>${ow?`<span class="ow" style="color:${inkOf(ow)}"><em>${ini(ow)}</em><span>${nm(ow)}</span></span>`:''}</span>`:''}${pw.length?`<span class="pw">${pw.map(p=>`<i${S.jl[p]?' class="jl"':''} style="background:${col(p)};color:${inkOf(p)}">${ini(p)}</i>`).join('')}</span>`:''}</button>`}).join('')}<div class="mid">${inner}</div></div></div>`}
+const cardBox=()=>{const l=S.lc;return l&&show().carta&&S.ps[l.p]?`<div class="cardx"><small>${nm(l.p)}, ${CARTE[l.c][0]==='i'?'Imprevisti':'Probabilità'}</small><strong>${esc(CARTE[l.c][1].replace(' (seconda copia)',''))}</strong></div>`:''};
+const diceBox=()=>{const d=show().dado?S.dice:null,nw=d&&lastDie!==null&&d.id!==lastDie;lastDie=d?d.id:0;return d?`<div class="dice${nw?' new':''}">${die(d.d[0])+die(d.d[1])}<p><strong>${nm(d.p)}: ${d.d[0]+d.d[1]}</strong>${d.n===3?'. In prigione!':d.n?'. Doppio!':''}</p></div>`:''};
+const aucBox=()=>S.auc&&show().asta?`<div class="todo" style="margin:0"><h3>Asta: ${esc(aucName(S,S.auc))}</h3>${S.auc.by?`<strong>${M(S.auc.hi)}</strong>, ${nm(S.auc.by)}`:'Si parte da 10 M'}</div>`:'';
 function finale(){
  const ids=Object.keys(S.ps),rk=[...ids].sort((a,b)=>(b===S.win)-(a===S.win)||val(S,b)-val(S,a)),n=ids.length,H=S.h.map(q=>fin==='c'?q.slice(0,n):q.slice(n)),W=isView()&&wide()?Math.round(innerWidth*.72):Math.min(innerWidth,760)-32,Hh=isView()&&wide()?Math.round(innerHeight*.36):280,L=isView()&&wide()?64:48,R=isView()&&wide()?150:96,T=26,B=28,mx=Math.max(100,...H.flat()),st=[50,100,200,500,1000,2000,5000,10000].find(v=>mx/v<=5)||20000,top=Math.ceil(mx/st)*st,X=i=>L+(W-L-R)*(H.length>1?i/(H.length-1):0),Y=v=>T+(Hh-T-B)*(1-v/top);
  const lab=ids.map((p,j)=>({p,y:Y(H.at(-1)?.[j]||0)})).sort((a,b)=>a.y-b.y);lab.forEach((l,i)=>{if(i&&l.y-lab[i-1].y<16)l.y=lab[i-1].y+16});const ov=lab.at(-1).y-(Hh-B+4);if(ov>0)lab.forEach(l=>l.y-=ov);
@@ -528,16 +547,16 @@ function finale(){
  <div class="chart" id="chart" data-l="${L}" data-w="${W-L-R}"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Andamento di ${fin==='c'?'soldi':'patrimonio'} per giocatore">${Array.from({length:top/st+1},(_,i)=>i*st).map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('')}<text class="ax" x="${L}" y="${Hh-6}">Inizio</text><text class="ax" x="${W-R}" y="${Hh-6}" text-anchor="end">Fine</text>${ids.map((p,j)=>`<polyline fill="none" stroke="${col(p)}" stroke-width="2" stroke-linejoin="round" points="${H.map((q,i)=>X(i).toFixed(1)+','+Y(q[j]).toFixed(1)).join(' ')}"/>`).join('')}${lab.map(l=>`<circle cx="${W-R+9}" cy="${l.y}" r="4" fill="${col(l.p)}"/><text x="${W-R+17}" y="${l.y+4}">${esc(S.ps[l.p].n.slice(0,10))}</text>`).join('')}<line id="xh" y1="${T}" y2="${Hh-B}" stroke="var(--ink)" visibility="hidden"/></svg><div id="tip" hidden></div></div><p class="mut">Il patrimonio somma soldi, prezzo delle proprietà (metà se ipotecate) ed edifici.</p></div>`}
 function tavola(){
  const b=isBank();
- return`<div class="tvbar">${btn('Cosa mostrare','sheet',{s:'show'})}${btn(zoom?'Riduci':'Ingrandisci','zoom')}</div>${S.pm==='off'?'<p class="mut">Le pedine sono spente.'+(b?' Puoi attivarle qui sotto.':' Può attivarle il Banchiere.')+'</p>':'<p class="mut">Tocca una casella per i dettagli o per portarci la tua pedina.</p>'}${board(diceBox()+aucBox())}<div class="pns">${panels()}</div>${b?'<h2>Pedine</h2>'+pmSel():''}`}
+ return`<div class="tvbar">${btn('Cosa mostrare','sheet',{s:'show'})}${btn(zoom?'Riduci':'Ingrandisci','zoom')}</div>${S.pm==='off'?'<p class="mut">Le pedine sono spente.'+(b?' Puoi attivarle qui sotto.':' Può attivarle il Banchiere.')+'</p>':'<p class="mut">Tocca una casella per i dettagli o per portarci la tua pedina.</p>'}${board(diceBox()+cardBox()+aucBox())}<div class="pns">${panels()}</div>${b?'<h2>Pedine</h2>'+pmSel():''}`}
 function tv(){
- const w=wide(),end=S.st==='end',h=`<div class="mh"><h1>Cassa dei Borghi</h1>${S.st==='lobby'?'':diceBox()}<div>${btn('Cosa mostrare','sheet',{s:'show'})} <span>Codice ${esc(code)}</span></div></div>${aucBox()}`,x=end?finale():S.st==='lobby'?`<div class="tvqr">${location.protocol==='file:'?'':qrSvg()}<div><h2 style="margin-top:0">Inquadra per entrare</h2><p>oppure scrivi il codice</p><div class="num" style="font-size:64px">${esc(code)}</div><h3 style="margin-top:20px">Già dentro</h3>${Object.keys(S.ps).map(p=>`<p>${whoI(p)}</p>`).join('')}</div></div>`:`<div class="pns">${panels()}</div>`;
- return`${online?'':'<div class="off" role="alert">Senza connessione: la vista è ferma.</div>'}<main class="wrap tv">${w?board((end?'':h)+x):board(diceBox()+aucBox())+x+`<div class="tvbar">${btn('Cosa mostrare','sheet',{s:'show'})}${btn(zoom?'Riduci':'Ingrandisci','zoom')}</div>`}</main>`}
+ const w=wide(),end=S.st==='end',h=`<div class="mh"><h1>Cassa dei Borghi</h1>${S.st==='lobby'?'':diceBox()}<div>${btn('Cosa mostrare','sheet',{s:'show'})} <span>Codice ${esc(code)}</span></div></div>${cardBox()}${aucBox()}`,x=end?finale():S.st==='lobby'?`<div class="tvqr">${location.protocol==='file:'?'':qrSvg()}<div><h2 style="margin-top:0">Inquadra per entrare</h2><p>oppure scrivi il codice</p><div class="num" style="font-size:64px">${esc(code)}</div><h3 style="margin-top:20px">Già dentro</h3>${Object.keys(S.ps).map(p=>`<p>${whoI(p)}</p>`).join('')}</div></div>`:`<div class="pns">${panels()}</div>`;
+ return`${online?'':'<div class="off" role="alert">Senza connessione: la vista è ferma.</div>'}<main class="wrap tv">${w?board((end?'':h)+x):board(diceBox()+cardBox()+aucBox())+x+`<div class="tvbar">${btn('Cosa mostrare','sheet',{s:'show'})}${btn(zoom?'Riduci':'Ingrandisci','zoom')}</div>`}</main>`}
 function gioco(p){
  const me=S.ps[p],w=waits(p);let h='';
  if(S.st==='end')h+=finale();
  h+=todos(p);
  if(S.st==='play'&&!me.out)h+=dadi(p)+here(p);
- if(!me.out&&S.st==='play')h+=`<div class="two" style="margin-top:14px">${btn('Sono su un borgo','sheet',{s:'luoghi'},'main')}${btn('Ho pescato una carta','sheet',{s:'deck'},'main')}</div>
+ if(!me.out&&S.st==='play')h+=`<div class="two" style="margin-top:14px">${btn('Sono su un borgo','sheet',{s:'luoghi'},'main')}${btn('Imprevisti e Probabilità','sheet',{s:'deck'},'main')}</div>
  <div class="tri" style="margin-top:8px">${btn('Via<br>+200','in',{amt:200,why:'passaggio dal Via',via:1})}${btn('Arcevia<br>−200','out',{amt:200,why:'Alla scoperta di Arcevia'})}${btn('Lusso<br>−100','out',{amt:100,why:'Viaggio di lusso a Grottammare'})}${btn('Prigione<br>−50','out',{amt:50,why:'uscita di prigione',jail:1})}${btn('Paga un<br>giocatore','sheet',{s:'give'})}${btn('Altro<br>importo','sheet',{s:'cards'})}</div>`;
  if(w)h+=`<h2>In attesa</h2>${w}`;
  if(!me.out){const x=mine(S,p),gs=Object.keys(GR).filter(g=>x.some(i=>BO[i][1]===g)),nc=x.reduce((t,i)=>t+(lvl(S,i)%5),0),na=x.filter(i=>lvl(S,i)===5).length;
@@ -563,6 +582,7 @@ function banca(){
 /* ---------- FINESTRE ---------- */
 function rentBox(i,mineP){
  const c=cp(S,i),py=mineP?(D.askTo||others(P())[0]?.[0]):P();let h='',ok=1,n;
+ if(D.card===undefined&&!c.str&&S.cf[py]===c.g&&(S.pm==='off'||SQ[S.pos[py]||0]===i))D.card=true;
  if(c.g==='societa'&&D.dice===undefined&&!D.card&&S.dice?.p===py&&!S.dice.x)D.dice=String(S.dice.d[0]+S.dice.d[1]);
  if(c.g==='societa')h+=`<label>Totale dei dadi${inp('dice','Da 2 a 12')}</label>${mineP?'':btn('Lancia i dadi per la carta','rollCard')}`;
  if(!c.str)h+=chk('card',c.g==='stazione'?'Carta Imprevisti: affitto doppio':'Carta Imprevisti: 10 volte i dadi');
@@ -594,8 +614,8 @@ const SH={
   return[esc(c.n),`<div class="band" style="background:${GR[c.g][1]}"></div><p><strong>${o?'Di '+nm(o):'Libera'}${S.mo[i]?', ipotecata':''}</strong>${l?`, ${l===5?'albergo':l===1?'1 casa':l+' case'}`:''}. <span class="mut">Hai ${M(me.cash)}.</span></p><div class="acts">${a}</div>${hereBtn(sheet.k)}<table>${t}</table>`]},
  give(){return['Paga un giocatore',`<label>A chi?${sel('to',others(P()))}</label><label>Quanto?${inp('amt','Importo')}</label><div class="acts">${btn('Paga','give',{},'main')}${btn('Chiedi questa cifra a lui','ask')}</div>`]},
  deck(){const j=S.ps[P()].jail,l=m=>`<div class="acts">${CARTE.map((k,c)=>k[0]===m?btn(esc(k[1]),'pick',{c}):'').join('')}</div>`;D.deck=D.deck||'i';
-  return['Che carta hai pescato?',`<div class="two">${btn('Imprevisti','mazzo',{m:'i'},D.deck==='i'?'main':'')}${btn('Probabilità','mazzo',{m:'p'},D.deck==='p'?'main':'')}</div>${l(D.deck)}`]},
- via(){const k=CARTE[sheet.c][2].via;return[k<0?'Avanza con la carta':'Avanza fino a '+BO[k][0],`<p>Sposta la pedina sul tabellone. Sei passato dal Via?</p><div class="acts">${btn('Sì: incasso 200','cardVia',{c:sheet.c,via:'1'},'main')}${btn('No','cardVia',{c:sheet.c,via:''})}</div>`]},
+  return['Imprevisti e Probabilità',`<div class="two">${btn('Imprevisti','mazzo',{m:'i'},D.deck==='i'?'main':'')}${btn('Probabilità','mazzo',{m:'p'},D.deck==='p'?'main':'')}</div><div class="acts">${btn('Pesca una carta dall\'app','draw',{m:D.deck},'main')}</div><h3>L'hai pescata dal mazzo vero?</h3><p class="mut">Scegli quale e l'app applica l'effetto.</p>${l(D.deck)}`]},
+ via(){const k=CARTE[sheet.c][2].via;return['Avanza fino a '+BO[k][0],`<p>Sposta la pedina sul tabellone. Sei passato dal Via?</p><div class="acts">${btn('Sì: incasso 200','cardVia',{c:sheet.c,via:'1'},'main')}${btn('No','cardVia',{c:sheet.c,via:''})}</div>`]},
  near(){return['Dove sei arrivato?',`<p>${sheet.g==='societa'?'Se è di un altro, lancia i dadi e paga 10 volte il risultato.':'Se è di un altro, paghi il doppio dell\'affitto.'} Se è libera puoi comprarla.</p><div class="g">${inG(sheet.g).map(i=>card(i).replace('data-a="prop"','data-a="nearGo"')).join('')}</div>${btn('Sono passato dal Via: +200','in',{amt:200,why:'passaggio dal Via',stay:1})}`]},
  cards(){const j=S.ps[P()].jail;return['Altro importo',`<label>Importo${inp('amt','Importo')}</label><div class="two">${btn('Incasso dalla Banca','in')}${btn('Pago alla Banca','out')}${btn('Pago a ognuno','giveAll')}${btn('Chiedo a ognuno','askAll')}</div>
   <h3 style="margin:22px 0 8px">Uscite gratis di prigione</h3><div><button data-a="jailUse"${j?'':' disabled'}>Uso la carta (${j})</button></div>`]},
@@ -618,7 +638,7 @@ function render(){
  else if(!myId())h=gate();
  else if(S.st==='lobby')h=lobby();
  else{const p=P(),me=S.ps[p],bk=isBank();if(tab==='banca'&&!bk)tab='gioco';
-  const n=S.asks.filter(x=>x.from===p).length+S.offers.filter(x=>x.to===p).length+S.dues.filter(x=>x.p===p).length+S.wins.filter(x=>x.p===p).length+(S.auc&&!S.auc.out.includes(p)?1:0);
+  const n=S.asks.filter(x=>x.from===p).length+S.offers.filter(x=>x.to===p).length+S.dues.filter(x=>x.p===p).length+S.wins.filter(x=>x.p===p).length+(S.cd[p]!=null?1:0)+(S.auc&&!S.auc.out.includes(p)?1:0);
   h=`${online?'':'<div class="off" role="alert">Sei senza connessione: le mosse sono in pausa.</div>'}<header><div class="wrap"><div class="top"><span>${nm(p)}${me.out?' (fuori dal gioco)':''}</span><button data-a="sheet" data-s="qr" aria-label="Codice ${esc(code)}: mostra il QR code">${esc(code)}</button></div><div class="num bal">${fmt(me.cash)}<span>M</span></div>${bk&&alive(S).some(q=>!linked(q))?`<select id="f-as" data-as aria-label="Per chi stai agendo">${[...new Set([myId(),...alive(S).filter(q=>!linked(q))])].map(q=>`<option value="${q}"${q===p?' selected':''}>${q===myId()?'Agisco per me':'Agisco per '+nm(q)}</option>`).join('')}</select>`:''}</div></header>
   <main class="wrap">${tab==='gioco'?gioco(p):tab==='tavola'?tavola():tab==='registro'?reg():banca()}</main>
   <nav aria-label="Schede"><div>${[['gioco','Gioco'],['tavola','Tabellone'],['registro','Registro'],...(bk?[['banca','Banca']]:[])].map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${tab===k}">${l}${k==='gioco'&&n?`<b>${n}</b>`:''}</button>`).join('')}</div></nav>`}
@@ -672,11 +692,11 @@ const LOCAL={create,enter(){auto=D.watch?'watch':'join';asPlayer=false;D.watch=f
  filt(d){filt=d.f;render();$('.sh').scrollTop=0},sheet(d){openSheet(d.s)},close(){closeSheet();render()},prop(d){openSheet('prop',{i:+d.i})},
  tradeFor(d){const i=+d.i,o=S.own[i];closeSheet();D.to=o;D['r'+i]=true;openSheet('trade')},
  counter(d){const o=S.offers.find(o=>o.id===d.id);if(!o)return;closeSheet();D.to=o.from;o.get.props.forEach(i=>D['g'+i]=true);o.give.props.forEach(i=>D['r'+i]=true);if(o.get.cash)D.gc=o.get.cash;if(o.give.cash)D.rc=o.give.cash;if(o.get.jail)D.gj=o.get.jail;if(o.give.jail)D.rj=o.give.jail;openSheet('trade',{re:o.id})},
- mazzo(d){D.deck=d.m;render();$('.sh').scrollTop=0},async pick(d){const c=+d.c,e=CARTE[c][2],on=S.pm!=='off',o=S.pos[P()]||0;
-  if(on&&e.near){const q=inG(e.near).map(i=>SQ.indexOf(i)),k=q.find(k=>k>o)??q[0];if(await send({t:'move',p:P(),sq:k,fwd:true})){closeSheet();D.card=true;D.dice='';openSheet('prop',{i:SQ[k]})}return}
-  if(on&&e.via>0)return run('card',{c,sq:SQ.indexOf(e.via)});if(on&&e.via)return openSheet('move');
-  if(e.near){sheet={n:'near',g:e.near};return render()}if(e.via){sheet={n:'via',c};return render()}return run('card',{c})},
- cardVia(d){return run('card',{c:+d.c,via:!!d.via})},nearGo(d){D.card=true;D.dice='';openSheet('prop',{i:+d.i})},
+ mazzo(d){D.deck=d.m;render();$('.sh').scrollTop=0},async pick(d){const c=+d.c,e=CARTE[c][2],on=S.pm!=='off',p=P();
+  if(!on&&e.via!=null&&e.via!==27){sheet={n:'via',c};return render()}
+  if(!await send({t:'card',c,p}))return;closeSheet();tab='gioco';
+  if(e.near)return on?openSheet('prop',{i:SQ[S.pos[p]]}):openSheet('near',{g:e.near});render()},
+ cardVia(d){return run('card',{c:+d.c,via:!!d.via})},nearGo(d){openSheet('prop',{i:+d.i})},
  async rollCard(){D.card=true;const v=[d6(),d6()];if(await send({t:'roll',d:v,x:1,p:P()})){D.dice=String(v[0]+v[1]);render()}},
  async del(){try{await net.del(code)}catch(e){toast(e.message,1)}}};
 const META=['join','claim','claimOk','claimNo','kick','add','banker','undo','start','unlink','watch','pm','finish','color'],KEEP=['build','sell','mort','sellAll','lift'];
@@ -689,6 +709,7 @@ async function run(t,d){
   if(['give','ask','trade','bust'].includes(t))a.to=D.to;if(t==='askRent')a.to=D.askTo;
   if(['rent','askRent'].includes(t)){a.dice=num('dice');a.card=!!D.card}
   if(t==='roll'){a.d=[d6(),d6()];delete a.amt}
+  if(t==='draw'){a.r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;delete a.amt}
   if(t==='trade'){a.give=side('g');a.get=side('r');if(sheet?.re)a.re=sheet.re}
   if(t==='adj')a.p=D.fixP;
   if(t==='setProp')Object.assign(a,{own:D.xo,lv:D.xl||0,mo:!!D.xm});
@@ -698,7 +719,7 @@ async function run(t,d){
  if(t==='watch'||t==='join'||t==='claim'){asPlayer=t!=='watch'&&asPlayer;D.watch=false}
  if(t==='contract')store.set('cdb-ov',JSON.stringify(S.ov));
  if(t==='add')D.add='';if(t==='bid')D.bid='';if(t==='adj')D.fixAmt='';
- if(sheet&&!KEEP.includes(t)&&!d.stay){closeSheet();if(['trade','buy','rent','askRent'].includes(t))tab='gioco'}
+ if(sheet&&!KEEP.includes(t)&&!d.stay){closeSheet();if(['draw','trade','buy','rent','askRent'].includes(t))tab='gioco'}
  render()}
 document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();return render()}const b=e.target.closest('[data-a]');if(b&&!b.disabled)run(b.dataset.a,{...b.dataset})});
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;D[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
