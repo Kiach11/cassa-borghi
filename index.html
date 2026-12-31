@@ -101,8 +101,12 @@ tr.now td{background:var(--sun);color:var(--onsun);padding-inline:6px}
 .sq .band{height:24%;margin:0;border-radius:0;display:flex;gap:2px;align-items:center;justify-content:center;flex:none}
 .sq .band s{width:min(9px,16%);aspect-ratio:1;background:#fff;border:1px solid #1c1517}.sq .band s.h{width:min(24px,55%);aspect-ratio:2;background:#d3202f}
 .sq .nm{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font:600 clamp(10px,1.18cqw,22px)/1.05 "Barlow Condensed",sans-serif;padding:1px 3px}
-.sq.spec{background:var(--soft)}.sq.mo .nm{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 9px)}
-.sq .ow{height:22%;margin-top:auto;display:grid;place-items:center;font:700 clamp(9px,1.25cqw,20px)/1 "Barlow Condensed",sans-serif;flex:none}
+.sq.spec{background:var(--soft)}.sq.mo .nm{background:repeating-linear-gradient(135deg,#8887 0 3px,transparent 3px 9px)}
+.sq.tk{background:color-mix(in srgb,var(--o) 34%,var(--bg))}
+.sq .ft{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px 4px;flex:none;font:600 clamp(10px,1.05cqw,20px)/1 "Barlow Condensed",sans-serif}
+.sq .ow{background:var(--o);border-radius:99px;padding:.2em .6em;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sq .ow em{display:none;font-style:normal}.sq .pr{white-space:nowrap;flex:none}
+@container(max-width:640px){.sq .pr,.sq .ow span{display:none}.sq .ow em{display:inline}.sq.tk{background:color-mix(in srgb,var(--o) 62%,var(--bg))}.sq .ft{margin:auto 0 1px;padding:0;font-size:12px}.sq .ow{padding:0;background:none;color:var(--ink)!important}.sq .pw{padding-top:24%;align-content:center}.sq:not(.spec) .nm{display:none}}
+.sws{display:grid;grid-template-columns:repeat(8,minmax(0,44px));gap:6px;margin:6px 0}.sw{min-height:0;aspect-ratio:1;padding:0;border-radius:50%;background:var(--o);border:0;font-weight:700}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}.sw:disabled{opacity:.3}
 .sq .pw{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:1px;align-content:center;justify-content:center;pointer-events:none}
 .pw i{width:clamp(15px,2.5cqw,38px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(10px,1.5cqw,23px)/1 "Barlow Condensed",sans-serif;box-shadow:0 0 0 2px var(--bg)}
 @container(min-width:641px){.sq .pw{align-content:flex-start;justify-content:flex-end;padding:3px}.sq .band{justify-content:flex-start;padding-left:4px}}
@@ -266,6 +270,7 @@ function giveProp(s,i,to){s.own[i]=to;if(s.mo[i]){s.dues=s.dues.filter(d=>d.i!==
 const canMove=(s,i,p)=>{const n=BO[i]?cp(s,i).n:'?';if(s.own[i]!==p)fail(`${n} non è più di ${s.ps[p].n}.`);if(built(s,i))fail(`Prima vanno venduti gli edifici della serie di ${n}.`);if(s.dues.some(d=>d.i===i))fail(`Prima va decisa l'ipoteca di ${n}.`)};
 const sideTxt=(s,x)=>[...x.props.map(i=>cp(s,i).n),...(x.cash?[M(x.cash)]:[]),...(x.jail?[x.jail===1?'1 uscita di prigione':x.jail+' uscite di prigione']:[])].join(', ')||'niente';
 function newGame(name,ov){return{st:'lobby',k:1,ps:{p1:{n:name,c:0,cash:0,jail:0}},own:{},lv:{},mo:{},asks:[],offers:[],dues:[],auc:null,q:[],wins:[],dice:null,ov:ov||{},log:[]}}
+const CN=['Blu','Arancione','Acqua','Giallo','Rosa','Verde','Viola','Rosso'];
 const cleanName=(s,n,me)=>{n=String(n||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n)fail('Scrivi un nome.');if(Object.keys(s.ps).some(p=>p!==me&&s.ps[p].n.toLowerCase()===n.toLowerCase()))fail('Questo nome è già preso.');return n};
 function addPlayer(s,name){
  if(s.st!=='lobby')fail('La partita è già iniziata.');
@@ -381,6 +386,7 @@ function step(doc,uid,a){
  if(a.t==='claimOk'||a.t==='claimNo'){const x=m[a.uid];if(!x||x[0]!=='?')fail('Richiesta non più valida.');
   if(a.t==='claimOk'){const p=x.slice(1);if(!s.ps[p])fail('Giocatore non trovato.');for(const k in m)if(m[k]===p&&k!==uid)delete m[k];if(me===p)fail('Questo giocatore sei tu.');m[a.uid]=p;note(s,`${s.ps[p].n} rientra da un altro telefono`)}else delete m[a.uid];return out()}
  if(['add','kick','banker','undo','unlink'].includes(a.t)&&!who.bank)fail('Può farlo solo il Banchiere.');
+ if(a.t==='color'){const q=a.who||me,c=+a.c;if(s.st!=='lobby')fail('Il colore si sceglie prima di iniziare.');if(!s.ps[q]||q!==me&&!(who.bank&&may.includes(q)))fail('Puoi scegliere solo il tuo colore.');if(!CN[c])fail('Colore non valido.');if(Object.keys(s.ps).some(p=>p!==q&&s.ps[p].c===c))fail('Questo colore è già preso.');s.ps[q].c=c;return out()}
  if(a.t==='add'){addPlayer(s,a.name);return out()}
  if(a.t==='kick'){if(s.st!=='lobby')fail('La partita è già iniziata.');if(a.who===b)fail('Il Banchiere non si può togliere.');delete s.ps[a.who];for(const k in m)if(m[k]===a.who||m[k]==='?'+a.who)delete m[k];return out()}
  if(a.t==='unlink'){if(a.who===b)fail('Prima passa il ruolo di Banchiere.');if(!s.ps[a.who]||may.includes(a.who))fail('Questo giocatore non ha un telefono collegato.');for(const k in m)if(m[k]===a.who)delete m[k];note(s,`Il telefono di ${s.ps[a.who].n} è scollegato: ora agisce il Banchiere`);return out()}
@@ -463,12 +469,14 @@ const qrSvg=()=>{const q=qrcode(0,'M');q.addData(link());q.make();const n=q.getM
 const PM={off:'Spente: solo sul tabellone vero',man:'Le spostate voi a mano',auto:'Le muovono i dadi dell\'app'};
 const pmSel=()=>`<div class="acts" style="margin-top:0">${Object.entries(PM).map(([k,l])=>btn(l,'pm',{v:k},S.pm===k?'main':'')).join('')}</div><p class="mut">Il Banchiere può cambiarlo anche durante la partita.</p>`;
 const claims=()=>Object.entries(doc.m).filter(([k,v])=>v[0]==='?').map(([k,v])=>`<div class="todo"><p><strong>Un nuovo telefono dice di essere ${nm(v.slice(1))}.</strong> Confermi?</p><div class="row">${btn('Sì, è '+nm(v.slice(1)),'claimOk',{uid:k},'main')}${btn('No','claimNo',{uid:k})}</div></div>`).join('');
+const cols=q=>`<div class="sws">${CN.map((n,c)=>{const o=Object.keys(S.ps).find(p=>S.ps[p].c===c),me=o===q;return`<button class="sw" data-a="color" data-c="${c}" data-who="${q}" aria-pressed="${me}" aria-label="${n}${me?', scelto':o?', preso da '+esc(S.ps[o].n):''}"${o&&!me?' disabled':''} style="--o:${COL[c]};color:${[0,5,6,7].includes(c)?'#fff':'#1c1517'}">${o?ini(o):''}</button>`}).join('')}</div>`;
 function lobby(){
  const b=isBank();
  return`<header><div class="wrap"><div class="top"><span>Codice partita</span>${btn('Esci','leave')}</div><div class="num bal">${esc(code)}</div></div></header><main class="wrap">${claims()}
+ <h2>Il tuo colore: ${CN[S.ps[myId()].c]}</h2>${cols(myId())}
  <h2>Invita gli amici</h2><p>Fai inquadrare il QR code, manda il link o fai scrivere il codice nella pagina iniziale.</p><div class="two">${btn('Mostra QR code','sheet',{s:'qr'},'main')}${btn('Condividi il link','share')}</div>
  <h2>Pedine sul tabellone digitale</h2>${b?pmSel():`<p>${PM[S.pm]}</p>`}
- <h2>Giocatori</h2>${Object.keys(S.ps).map(p=>`<div class="pl"><i style="background:${col(p)}"></i><div><strong>${nm(p)}</strong><br><small>${p===doc.b?'Banchiere':Object.values(doc.m).includes(p)?'Collegato':'Senza telefono'}</small></div>${b&&p!==doc.b?btn('Togli','kick',{who:p}):'<span></span>'}</div>`).join('')}
+ <h2>Giocatori</h2>${Object.keys(S.ps).map(p=>`<div class="pl"><i style="background:${col(p)}"></i><div><strong>${nm(p)}</strong><br><small>${p===doc.b?'Banchiere':Object.values(doc.m).includes(p)?'Collegato':'Senza telefono'}</small>${b&&!linked(p)?cols(p):''}</div>${b&&p!==doc.b?btn('Togli','kick',{who:p}):'<span></span>'}</div>`).join('')}
  ${b?`<h3 style="margin-top:22px">Qualcuno è senza telefono?</h3><p class="mut">Aggiungilo tu: muoverai i suoi soldi dal tuo.</p><div class="row">${inp('add','Nome',0)}${btn('Aggiungi','add')}</div><div class="acts" style="margin-top:26px">${btn('Inizia: 1.500 M a testa','start',{},'main')}</div>`:'<p style="margin-top:22px"><strong>Aspettate che il Banchiere inizi la partita.</strong></p>'}</main>`}
 let lastDie=null;
 function dadi(p){const d=S.dice,nw=d&&lastDie!==null&&d.id!==lastDie;lastDie=d?d.id:0;
@@ -507,9 +515,9 @@ const panels=()=>{const o=show();return Object.keys(PF).filter(k=>o[k]).map(k=>`
 function board(inner=''){
  const o=show();
  return`<div class="bscroll" id="bs"><div class="bd${zoom?' big':''}">${SQ.map((x,k)=>{
-  const[c,w]=k<=10?[11-k,11]:k<=20?[1,21-k]:k<=30?[k-19,1]:[11,k-29],pr=typeof x==='number',ow=pr&&o.prop?S.own[x]:null,l=pr&&o.prop?lvl(S,x):0,ab={Via:'Via',Probabilità:'P','Imprevisti':'?',Arcevia:'−200',Grottammare:'−100',Prigione:'Trans.',Parcheggio:'Parch.','In prigione!':'Prig.'};
+  const[c,w]=k<=10?[11-k,11]:k<=20?[1,21-k]:k<=30?[k-19,1]:[11,k-29],pr=typeof x==='number',ow=pr&&o.prop?S.own[x]:null,pz=pr?cp(S,x).price:k===4?-200:k===38?-100:0,l=pr&&o.prop?lvl(S,x):0,ab={Via:'Via',Probabilità:'P','Imprevisti':'?',Arcevia:'−200',Grottammare:'−100',Prigione:'Trans.',Parcheggio:'Parch.','In prigione!':'Prig.'};
   const pw=o.ped&&S.pm!=='off'&&S.st!=='lobby'?alive(S).filter(p=>(S.pos[p]||0)===k):[],t=sqN(k)+(ow?', di '+S.ps[ow].n:'')+(l?l===5?', albergo':`, ${l} case`:'')+(pw.length?', pedine: '+pw.map(p=>S.ps[p].n).join(', '):'');
-  return`<button class="sq${pr?'':' spec'}${pr&&o.prop&&S.mo[x]?' mo':''}" data-a="sq" data-k="${k}" style="grid-area:${w}/${c}" aria-label="${esc(t)}" title="${esc(t)}">${pr?`<span class="band" style="background:${GR[BO[x][1]][1]}">${l===5?'<s class="h"></s>':'<s></s>'.repeat(l)}</span>`:''}<span class="nm sh1"><span>${esc(sqN(k))}${k===4?'<br>−200':k===38?'<br>−100':''}</span><em>${pr?'':ab[x]}</em></span>${ow?`<span class="ow" style="background:${col(ow)};color:${inkOf(ow)}">${ini(ow)}</span>`:''}${pw.length?`<span class="pw">${pw.map(p=>`<i${S.jl[p]?' class="jl"':''} style="background:${col(p)};color:${inkOf(p)}">${ini(p)}</i>`).join('')}</span>`:''}</button>`}).join('')}<div class="mid">${inner}</div></div></div>`}
+  return`<button class="sq${ow?' tk':''}${pr?'':' spec'}${pr&&o.prop&&S.mo[x]?' mo':''}" data-a="sq" data-k="${k}" style="grid-area:${w}/${c}${ow?`;--o:${col(ow)}`:''}" aria-label="${esc(t)}" title="${esc(t)}">${pr?`<span class="band" style="background:${GR[BO[x][1]][1]}">${l===5?'<s class="h"></s>':'<s></s>'.repeat(l)}</span>`:''}<span class="nm sh1"><span>${esc(sqN(k))}</span><em>${pr?'':ab[x]}</em></span>${pz||ow?`<span class="ft"><span class="pr">${pz?M(pz):''}</span>${ow?`<span class="ow" style="color:${inkOf(ow)}"><em>${ini(ow)}</em><span>${nm(ow)}</span></span>`:''}</span>`:''}${pw.length?`<span class="pw">${pw.map(p=>`<i${S.jl[p]?' class="jl"':''} style="background:${col(p)};color:${inkOf(p)}">${ini(p)}</i>`).join('')}</span>`:''}</button>`}).join('')}<div class="mid">${inner}</div></div></div>`}
 const diceBox=()=>{const d=S.dice,nw=d&&lastDie!==null&&d.id!==lastDie;lastDie=d?d.id:0;return d?`<div class="dice${nw?' new':''}">${die(d.d[0])+die(d.d[1])}<p><strong>${nm(d.p)}: ${d.d[0]+d.d[1]}</strong>${d.n===3?'. In prigione!':d.n?'. Doppio!':''}</p></div>`:''};
 const aucBox=()=>S.auc?`<div class="todo" style="margin:0"><h3>Asta: ${esc(aucName(S,S.auc))}</h3>${S.auc.by?`<strong>${M(S.auc.hi)}</strong>, ${nm(S.auc.by)}`:'Si parte da 10 M'}</div>`:'';
 function finale(){
@@ -671,7 +679,7 @@ const LOCAL={create,enter(){auto=D.watch?'watch':'join';asPlayer=false;D.watch=f
  cardVia(d){return run('card',{c:+d.c,via:!!d.via})},nearGo(d){D.card=true;D.dice='';openSheet('prop',{i:+d.i})},
  async rollCard(){D.card=true;const v=[d6(),d6()];if(await send({t:'roll',d:v,x:1,p:P()})){D.dice=String(v[0]+v[1]);render()}},
  async del(){try{await net.del(code)}catch(e){toast(e.message,1)}}};
-const META=['join','claim','claimOk','claimNo','kick','add','banker','undo','start','unlink','watch','pm','finish'],KEEP=['build','sell','mort','sellAll','lift'];
+const META=['join','claim','claimOk','claimNo','kick','add','banker','undo','start','unlink','watch','pm','finish','color'],KEEP=['build','sell','mort','sellAll','lift'];
 async function run(t,d){
  if(LOCAL[t])return LOCAL[t](d);
  const a={t,...d};delete a.a;if(d.i!=null)a.i=+d.i;
