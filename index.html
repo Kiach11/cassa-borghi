@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Cassa dei Borghi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a81f2d">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p0:#257de0;--p1:#f47230;--p2:#00b894;--p3:#f2a600;--p4:#ee7fac;--p5:#008a17;--p6:#6a4ce2;--p7:#ec4647;color-scheme:light dark;--bg:#fff;--soft:#f3f1f2;--line:#d9d4d6;--ink:#1c1517;--mut:#665b5f;--red:#a81f2d;--onred:#fff;--sun:#ffc93c;--onsun:#1c1517;--ok:#0b6b3a;--ko:#a81f2d}
+@media(prefers-color-scheme:dark){:root{--p0:#338ced;--p1:#e76624;--p2:#00a888;--p3:#d28e05;--p4:#e24d8b;--p5:#0aac23;--p6:#9887ef;--p7:#eb6263;--bg:#181214;--soft:#261d20;--line:#46383d;--ink:#f6eef0;--mut:#b9a9ae;--red:#8e1a27;--ok:#6fd39c;--ko:#ff9aa4}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-bottom:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:26px;margin:26px 0 10px}h3{font-size:20px}
+p{margin:0 0 10px}small,.mut{color:var(--mut);font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:9px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--sun);border-color:var(--sun);color:var(--onsun)}
+button.warn{color:var(--ko);border-color:var(--ko)}
+button.link{border:0;background:none;padding:9px 4px;text-decoration:underline;color:inherit}
+input,select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+label{display:block;font-weight:600;margin:0 0 10px}label input,label select{margin-top:4px;font-weight:400}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:500}.chk input{width:22px;min-height:22px;height:22px;margin:0;flex:none;accent-color:var(--red)}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}h3{margin-bottom:8px}
+.up{color:var(--ok)}.down{color:var(--ko)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--red);color:var(--onred)}
+header .wrap{padding-top:14px;padding-bottom:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.top button{min-height:40px;background:none;border-color:#ffffff80;padding:5px 11px;letter-spacing:.06em}
+.bal{font-size:72px;margin-top:8px}.bal span{font-size:28px;margin-left:8px}
+.off{background:var(--sun);color:var(--onsun);padding:8px 16px;font-weight:600;text-align:center}
+header select{background:#fff;color:#1c1517;margin-top:10px}
+.home{min-height:100dvh;background:var(--red);color:var(--onred)}
+.home h1{font-size:60px;padding-top:9vh}
+.home p{font-size:18px;max-width:34ch}
+.home .card{background:var(--bg);color:var(--ink);border-radius:12px;padding:18px;margin:18px 0}
+.home .card h2{margin-top:0}
+.signs{display:flex;gap:8px;margin:20px 0 4px;overflow:hidden}
+.signs i{font:700 21px/1 "Barlow Condensed",sans-serif;background:#fff;color:#1c1517;border-radius:5px;padding:16px 12px 9px;border-top:9px solid;flex:none}
+main.wrap{padding-bottom:110px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;max-width:760px;margin:auto}
+nav button{flex:1;border:0;border-radius:0;min-height:58px;padding:6px 2px;font-size:15px;background:none;color:var(--mut);border-top:4px solid transparent}
+nav button[aria-current=true]{color:var(--ink);border-top-color:var(--red)}
+nav b{background:var(--sun);color:var(--onsun);border-radius:9px;padding:0 6px;font-size:13px;margin-left:3px}
+.todo{background:var(--sun);color:var(--onsun);border-radius:10px;padding:14px;margin-top:14px}
+.todo button{background:#fff;color:#1c1517;border-color:#1c1517}.todo button.main{background:#1c1517;color:#fff}
+.todo input{background:#fff;color:#1c1517;border-color:#1c1517}
+.todo .mut{color:#1c1517}
+.todo button.link{background:none}
+.dice{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.dice button{flex:1 1 150px;min-height:58px}
+.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:58px;height:58px;padding:9px;background:#fff;border:2px solid #1c1517;border-radius:11px;flex:none}.die s{width:9px;height:9px;border-radius:50%;margin:auto}.die .on{background:#a81f2d}
+.dice.new .die{animation:tumble .5s ease-out}@keyframes tumble{from{transform:rotate(-200deg) scale(.6)}}.dice p{flex:1 1 100%;margin:0}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 8px}.hh h2{margin:0}.hh button{flex:none;min-width:110px}
+.tri button{padding:7px 4px;line-height:1.25}
+.ot{padding:12px 0;border-bottom:1px solid var(--line)}.ot p{margin:0 0 6px}.ot.out{opacity:.5}.ot p i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:5px 10px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:7px}.chips i{width:9px;height:22px;border-radius:2px;flex:none}.chips b{font-size:13px;background:var(--sun);color:var(--onsun);border-radius:5px;padding:1px 6px}.chips .mo{background:var(--soft)}
+.pl{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pl i{width:14px;height:34px;border-radius:4px}.pl .num{font-size:28px}
+.pl.out{opacity:.5}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}.dots u{width:15px;height:8px;border-radius:2px}
+.g+button{margin-top:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.b{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;min-height:92px;justify-content:flex-start}
+.b em{display:flex;gap:3px;height:16px;width:100%;padding:3px 6px}
+.b em s{width:10px;height:10px;background:#fff;border:1px solid #1c1517;border-radius:2px}.b em s.h{width:26px;background:#d3202f}
+.b strong{font:700 20px/1.05 "Barlow Condensed",sans-serif;padding:7px 9px 2px}
+.b span{font-size:14px;padding:0 9px 8px;margin-top:auto;color:var(--mut);font-weight:500}
+.b.mo{background:repeating-linear-gradient(135deg,var(--soft) 0 7px,transparent 7px 14px)}
+.b .own{color:var(--ink);font-weight:600}
+.own i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.log{list-style:none;padding:0;margin:0}.log li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.log time{color:var(--mut);font-size:14px;flex:none;padding-top:1px}
+#sheet{position:fixed;inset:0;background:#0009;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+.sh{background:var(--bg);width:100%;max-width:620px;max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+.sh .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:1}
+.sh .hd h2{margin:0}
+.band{height:14px;border-radius:4px;margin-bottom:10px}
+.acts{display:grid;gap:8px;margin:14px 0}
+table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+tr.now td{background:var(--sun);color:var(--onsun);padding-inline:6px}
+.pick{max-height:none;border:1.5px solid var(--line);border-radius:8px;padding:4px 10px;margin-bottom:12px}
+.pick .chk i{width:12px;height:22px;border-radius:3px;flex:none}
+#toast{position:fixed;left:12px;right:12px;top:10px;pointer-events:none;margin:auto;max-width:520px;background:#1c1517;color:#fff;border:1px solid #ffffff40;padding:12px 16px;border-radius:10px;z-index:20;font-weight:500}
+#toast[hidden]{display:none}#toast.bad{background:#fff;color:#8e1a27;border:2px solid #a81f2d}
+/* tabellone */
+.bscroll{overflow:auto;margin:14px 0;border-radius:8px}
+.bd{container-type:inline-size;display:grid;grid-template:1.25fr repeat(9,1fr) 1.25fr/1.25fr repeat(9,1fr) 1.25fr;gap:2px;background:var(--line);border:2px solid var(--line);border-radius:8px;width:100%;aspect-ratio:.86;overflow:hidden}
+.bd.big{width:1040px;aspect-ratio:1.25}
+.sq{position:relative;display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:0;border:0;border-radius:0;background:var(--bg);overflow:hidden;font-weight:600}
+.sq .band{height:24%;margin:0;border-radius:0;display:flex;gap:2px;align-items:center;justify-content:center;flex:none}
+.sq .band s{width:min(9px,16%);aspect-ratio:1;background:#fff;border:1px solid #1c1517}.sq .band s.h{width:min(24px,55%);aspect-ratio:2;background:#d3202f}
+.sq .nm{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font:600 clamp(10px,1.18cqw,22px)/1.05 "Barlow Condensed",sans-serif;padding:1px 3px}
+.sq.spec{background:var(--soft)}.sq.mo .nm{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 9px)}
+.sq .ow{height:22%;margin-top:auto;display:grid;place-items:center;font:700 clamp(9px,1.25cqw,20px)/1 "Barlow Condensed",sans-serif;flex:none}
+.sq .pw{position:absolute;inset:0;display:flex;flex-wrap:wrap;gap:1px;align-content:center;justify-content:center;pointer-events:none}
+.pw i{width:clamp(15px,2.5cqw,38px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(10px,1.5cqw,23px)/1 "Barlow Condensed",sans-serif;box-shadow:0 0 0 2px var(--bg)}
+@container(min-width:641px){.sq .pw{align-content:flex-start;justify-content:flex-end;padding:3px}.sq .band{justify-content:flex-start;padding-left:4px}}
+.pw i.jl{box-shadow:0 0 0 2px var(--bg),0 0 0 5px #a81f2d}
+@container(max-width:640px){.sq .nm{display:none}.sq.spec .nm.sh1{display:flex;font-size:9px;overflow:hidden}}
+.nm em{display:none;font-style:normal}@container(max-width:640px){.nm em{display:inline}.nm span{display:none}}
+.mid{grid-area:2/2/11/11;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:10px;overflow:hidden;align-items:center;justify-content:center;text-align:center}
+.mid .dice{margin:0;justify-content:center}.mid .dice p{text-align:center}
+.pns{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px 28px;width:100%;text-align:left}
+.pn h3{margin:12px 0 6px}.pn td:not(:first-child),.pn th:not(:first-child){text-align:right;padding-left:8px;font-variant-numeric:tabular-nums}.pn th{font-size:13px;font-weight:500;color:var(--mut);text-align:left}
+.pn td:last-child{font-weight:400}
+.who i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+.br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;margin:5px 0;font-size:15px}.br u{height:12px;border-radius:0 4px 4px 0;background:var(--red);min-width:2px}.br b{font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;height:130px;align-items:end;text-align:center;font-size:13px}.cols div{display:flex;flex-direction:column;justify-content:flex-end;height:100%}.cols u{background:var(--red);border-radius:4px 4px 0 0;min-height:1px}
+.pn .log li{padding:5px 0;font-size:15px}
+.here{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px}.here p{margin:0 0 8px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}.chart text{fill:var(--ink);font:500 13px Barlow,sans-serif}.chart .ax{fill:var(--mut)}
+#tip{position:absolute;top:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;pointer-events:none;white-space:nowrap}
+.tvbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0}
+@media(min-width:900px) and (orientation:landscape){
+ main.wrap.tv{position:fixed;inset:0;padding:8px;max-width:none}.tv .bscroll{margin:0;height:100%}.tv .bd,.tv .bd.big{width:100%;height:100%;aspect-ratio:auto}
+ .tv .mid{padding:1.2vw 1.6vw;justify-content:flex-start;font-size:clamp(14px,1.05vw,24px)}.tv .pns{display:block;columns:3;column-gap:2vw}.tv .pn{break-inside:avoid;margin-bottom:1.2vw}.tv .mid{overflow:auto}.tv .mid>*{flex:none}.tv .chart text{font-size:18px}.tv #tip{font-size:18px}.tv .mut,.tv small{font-size:.85em}
+ .tv .pn h3{font-size:1.6vw}.tv .pn .log li,.tv .br,.tv .pn th,.tv .mid .dice p{font-size:inherit}.tv .mh{display:flex;width:100%;align-items:center;justify-content:space-between;gap:20px}.tv .mh h1{font-size:2.6vw}.tv .die{width:4.4vw;height:4.4vw}.tv .die s{width:.65vw;height:.65vw}.tv .cols{height:9vw;font-size:inherit}}
+</style>
+</head>
+<body>
+<div id="app"><div class="home"><div class="wrap"><h1>Cassa dei Borghi</h1><p>Apro la cassa…</p></div></div></div>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+
+<script id="motore">
+/* ---------- REGOLE DEL GIOCO (nessuna grafica qui) ---------- */
+const GR={
+ marrone:['Marrone','#8a4b2a'],azzurro:['Azzurro','#a9dcf5'],rosa:['Rosa','#d6338a'],arancione:['Arancione','#f28c0f'],
+ rosso:['Rosso','#df1f2b'],giallo:['Giallo','#ffe11a'],verde:['Verde','#12924a'],blu:['Blu','#0a62b0'],
+ stazione:['Piccoli Borghi','#3b3b3b'],societa:['Visso e Gradara','#9a9a9a']};
+// nome, gruppo, prezzo, affitti [base,1,2,3,4 case, albergo], costo di una casa
+const BO=[
+['Montecassiano','marrone',60,[2,10,30,90,160,250],50],
+['Montecosaro','marrone',60,[4,20,60,180,320,450],50],
+['Petritoli','stazione',200],
+['Mondavio','azzurro',100,[6,30,90,270,400,550],50],
+['Sassoferrato','azzurro',100,[6,30,90,270,400,550],50],
+['Mondolfo','azzurro',120,[8,40,100,300,450,600],50],
+['Offagna','rosa',140,[10,50,150,450,625,750],100],
+['Gradara','societa',150],
+['Montefabbri','rosa',140,[10,50,150,450,625,750],100],
+['Corinaldo','rosa',160,[12,60,180,500,700,900],100],
+['Frontino','stazione',200],
+['Macerata Feltria','arancione',180,[14,70,200,550,750,950],100],
+['Sarnano','arancione',180,[14,70,200,550,750,950],100],
+['Moresco','arancione',200,[16,80,220,600,800,1000],100],
+['Cingoli','rosso',220,[18,90,250,700,875,1050],150],
+['Torre di Palme','rosso',220,[18,90,250,700,875,1050],150],
+['Esanatoglia','rosso',240,[20,100,300,750,925,1100],150],
+["Morro d'Alba",'stazione',200],
+['Offida','giallo',260,[22,110,330,800,975,1150],150],
+['Treia','giallo',260,[22,110,330,800,975,1150],150],
+['Visso','societa',150],
+['Mercatello sul Metauro','giallo',280,[24,120,360,850,1025,1200],150],
+['San Ginesio','verde',300,[26,130,390,900,1100,1275],200],
+['Servigliano','verde',300,[26,130,390,900,1100,1275],200],
+['Montegrimano Terme','verde',320,[28,150,450,1000,1200,1400],200],
+["Montefiore dell'Aso",'stazione',200],
+['Montelupone','blu',350,[35,175,500,1100,1300,1500],200],
+['Pergola','blu',400,[50,200,600,1400,1700,2000],200]];
+// Carte: mazzo, titolo, effetto. {in} incassi, {out} paghi, {all} paghi a ognuno, {ask} ricevi da ognuno, {h,al} riparazioni, {near} casella più vicina, {via} movimento, {go} solo movimento
+const CARTE=[
+['i','Rimborso della caparra: paghi 15',{out:15}],
+['i','Agenzia di viaggi online: incassi 50',{in:50}],
+['i','Bonifico da un\'agenzia di viaggi: incassi 150',{in:150}],
+['i','Presidente della Pro Loco: paghi 50 a ogni giocatore',{all:50}],
+['i','Riparazioni: 25 per casa, 100 per albergo',{h:25,al:100}],
+['i','Avanza tra Visso e Gradara: affitto 10 volte i dadi',{near:'societa'}],
+['i','Avanza al Piccolo Borgo più vicino: affitto doppio',{near:'stazione'}],
+['i','Avanza fino al Via: incassi 200',{in:200,sq:0}],
+['i','Avanza fino a Esanatoglia',{via:16}],
+['i','Avanza fino a un\'altra casella',{via:-1}],
+['i','Esci gratis di prigione',{jail:1}],
+['i','Vai in prigione',{go:'va in prigione, senza passare dal Via'}],
+['p','Compleanno: ricevi 10 da ogni giocatore',{ask:10}],
+['p','Riparazioni: 40 per casa, 115 per albergo',{h:40,al:115}],
+['p','Errore bancario a tuo favore: incassi 200',{in:200}],
+['p','Avanza fino al Via: incassi 200',{in:200,sq:0}],
+['p','Contributo dell\'ufficio del turismo: incassi 100',{in:100}],
+['p','Visita guidata per i borghi: incassi 100',{in:100}],
+['p','Rimborso bonus ristrutturazioni: incassi 100',{in:100}],
+['p','Letto extra in camera: incassi 50',{in:50}],
+['p','Colazione servita in camera: incassi 25',{in:25}],
+['p','Ricevi una mancia: incassi 20',{in:20}],
+['p','Balcone fiorito, secondo premio: incassi 10',{in:10}],
+['p','Spese di pulizia: paghi 100',{out:100}],
+['p','Gita al mare con gli amici: paghi 50',{out:50}],
+['p','Conto della lavanderia: paghi 50',{out:50}],
+['p','Esci gratis di prigione',{jail:1}],
+['p','Vai in prigione',{go:'va in prigione, senza passare dal Via'}]];
+const CASE=32,ALB=12,COL=[0,1,2,3,4,5,6,7].map(n=>`var(--p${n})`);
+// Tabellone: numero = borgo (posizione in BO), testo = casella speciale
+const SQ=['Via',0,'Probabilità',1,'Arcevia',2,3,'Imprevisti',4,5,'Prigione',6,7,8,9,10,11,'Probabilità',12,13,'Parcheggio',14,'Imprevisti',15,16,17,18,19,20,21,'In prigione!',22,23,'Probabilità',24,25,'Imprevisti',26,'Grottammare',27];
+const sqN=k=>typeof SQ[k]==='number'?BO[SQ[k]][0]:SQ[k];
+const PAN={prop:'Proprietari, case e ipoteche',ped:'Pedine',borghi:'Borghi, serie ed edifici',affitti:'Affitti incassati e pagati',redditizi:'Borghi più redditizi',dadi:'Numeri usciti ai dadi',caselle:'Caselle più visitate',mosse:'Ultime mosse'};
+const norm=s=>{const d={wins:[],pos:{},jl:{},vp:{},pm:'off',sr:{},sp:{},br:{},top:null,dc:Array(11).fill(0),land:{},h:[],tv:{v:0,on:{prop:true,ped:true,borghi:true,redditizi:true,mosse:true}}};for(const k in d)if(s[k]===undefined)s[k]=d[k];return s};
+const val=(s,p)=>s.ps[p].cash+mine(s,p).reduce((t,i)=>t+(s.mo[i]?mortV(s,i):cp(s,i).price)+lvl(s,i)*(cp(s,i).h||0),0);
+const toJail=(s,p)=>{s.pos[p]=10;s.jl[p]={n:0};s.land[30]=(s.land[30]||0)+1};
+function goTo(s,p,k,fwd){const o=s.pos[p]||0;if(k===30)return toJail(s,p);if(fwd&&k<o)s.vp[p]=1;delete s.jl[p];s.pos[p]=k;s.land[k]=(s.land[k]||0)+1}
+function freed(s,p){const j=s.jl[p];if(!j)return;delete s.jl[p];if(j.t)goTo(s,p,10+j.t,1)}
+function rentStat(s,i,from,to,n){s.sr[to]=(s.sr[to]||0)+n;s.sp[from]=(s.sp[from]||0)+n;const b=s.br[i]||[0,0];s.br[i]=[b[0]+n,b[1]+1];if(!s.top||n>s.top.n)s.top={n,i,from,to}}
+function track(s){if(s.st==='lobby')return;const x=Object.keys(s.ps),q=[...x.map(p=>s.ps[p].cash),...x.map(p=>val(s,p))],l=s.h.at(-1);if(l&&l.join()===q.join())return;s.h.push(q);if(s.h.length>300)s.h=s.h.filter((a,i)=>i%2===0||i===s.h.length-1)}
+const fmt=n=>String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const M=n=>(n<0?'−':'')+fmt(n)+' M';
+const fail=t=>{throw new Error(t)};
+const cp=(s,i)=>{const b=BO[i],o=(s.ov||{})[i];return{n:b[0],g:b[1],price:o?o.price:b[2],r:o&&o.r||b[3],h:o&&o.h||b[4],str:!!b[3]}};
+const inG=g=>BO.map((b,i)=>i).filter(i=>BO[i][1]===g);
+const mortV=(s,i)=>Math.floor(cp(s,i).price/2);
+const fee=(s,i)=>Math.ceil(mortV(s,i)/10);
+const liftV=(s,i)=>mortV(s,i)+fee(s,i);
+const lvl=(s,i)=>s.lv[i]||0;
+const full=(s,i)=>{const o=s.own[i];return !!o&&inG(BO[i][1]).every(j=>s.own[j]===o)};
+const built=(s,i)=>BO[i][3]?inG(BO[i][1]).some(j=>lvl(s,j)>0):false;
+const mine=(s,p)=>BO.map((b,i)=>i).filter(i=>s.own[i]===p);
+const alive=s=>Object.keys(s.ps).filter(p=>!s.ps[p].out);
+const stock=s=>{let c=CASE,a=ALB;for(const i in s.lv){const l=s.lv[i];if(l===5)a--;else c-=l}return{c,a}};
+const avail=(s,p)=>s.ps[p].cash-(s.auc&&s.auc.by===p?s.auc.hi:0);
+let EYE=[]; // giocatori di cui chi agisce può conoscere il saldo
+const spots=(s,p,b)=>mine(s,p).filter(i=>{const g=inG(BO[i][1]);return BO[i][3]&&full(s,i)&&!g.some(j=>s.mo[j])&&lvl(s,i)===Math.min(...g.map(j=>lvl(s,j)))&&(b==='albergo'?lvl(s,i)===4:lvl(s,i)<4)});
+const aucName=(s,a)=>a.b?(a.b==='casa'?"l'ultima casa":"l'ultimo albergo"):cp(s,a.i).n;
+const worth=(s,p)=>s.ps[p].cash+mine(s,p).reduce((t,i)=>t+(s.mo[i]?0:mortV(s,i))+lvl(s,i)*((cp(s,i).h||0)/2),0);
+const amtOk=(v,min=1)=>{const n=typeof v==='number'?v:/^\s*\d+\s*$/.test(v??'')?+v:NaN;if(!Number.isInteger(n)||n<min||n>1e6)fail('Scrivi una cifra valida (numero intero).');return n};
+const sqOk=v=>{const n=+v;if(!Number.isInteger(n)||n<0||n>39)fail('Casella non valida.');return n};
+function rent(s,i,dice,card){
+ const c=cp(s,i),o=s.own[i];
+ if(!o)fail(c.n+' non è di nessuno.');
+ if(s.mo[i])fail(c.n+' è ipotecata: non si paga affitto.');
+ if(c.g==='stazione')return 25*2**(inG('stazione').filter(j=>s.own[j]===o).length-1)*(card?2:1);
+ if(c.g==='societa'){const d=amtOk(dice,2);if(d>12)fail('Il totale dei dadi va da 2 a 12.');return d*(card||full(s,i)?10:4)}
+ const l=lvl(s,i);return l?c.r[l]:c.r[0]*(full(s,i)?2:1);
+}
+function note(s,x){s.log.unshift({t:Date.now(),x});if(s.log.length>200)s.log.length=200}
+function pay(s,p,n){const a=avail(s,p);if(a<n&&!EYE.includes(p))fail(`Al momento ${s.ps[p].n} non può coprire questa somma.`);if(a<n)fail(`${s.ps[p].n} ha ${M(a)} disponibili: mancano ${M(n-a)}. Si possono vendere edifici o ipotecare.`);s.ps[p].cash-=n}
+const live=(s,p)=>{if(!s.ps[p]||s.ps[p].out)fail('Giocatore non in partita.')};
+const free=(s,i)=>{if(s.own[i])fail(cp(s,i).n+' ha già un proprietario.');if(s.auc&&s.auc.i===i||s.q.includes(i))fail(cp(s,i).n+' è all\'asta.')};
+function openAuc(s,i,b){s.auc=b?{b,hi:0,by:null,out:alive(s).filter(p=>!spots(s,p,b).length)}:{i,hi:0,by:null,out:[]};note(s,`Si apre l'asta per ${aucName(s,s.auc)}`)}
+function closeAuc(s){
+ const a=s.auc,n=aucName(s,a);s.auc=null;
+ if(a.b&&a.by&&!spots(s,a.by,a.b).length)note(s,`Asta annullata: ${s.ps[a.by].n} non può più costruire`);
+ else if(a.b&&a.by){pay(s,a.by,a.hi);s.wins.push({p:a.by,b:a.b,hi:a.hi});note(s,`${s.ps[a.by].n} si aggiudica ${n} per ${M(a.hi)}`)}
+ else if(a.by){pay(s,a.by,a.hi);s.own[a.i]=a.by;note(s,`${s.ps[a.by].n} si aggiudica ${n} per ${M(a.hi)}`)}
+ else note(s,`Asta chiusa: nessuna offerta per ${n}`);
+ if(s.q.length)openAuc(s,s.q.shift());
+}
+const checkAuc=s=>{if(alive(s).every(p=>s.auc.out.includes(p)||s.auc.by===p))closeAuc(s)};
+function giveProp(s,i,to){s.own[i]=to;if(s.mo[i]){s.dues=s.dues.filter(d=>d.i!==i);s.dues.push({id:'d'+(++s.k),p:to,i})}}
+const canMove=(s,i,p)=>{const n=BO[i]?cp(s,i).n:'?';if(s.own[i]!==p)fail(`${n} non è più di ${s.ps[p].n}.`);if(built(s,i))fail(`Prima vanno venduti gli edifici della serie di ${n}.`);if(s.dues.some(d=>d.i===i))fail(`Prima va decisa l'ipoteca di ${n}.`)};
+const sideTxt=(s,x)=>[...x.props.map(i=>cp(s,i).n),...(x.cash?[M(x.cash)]:[]),...(x.jail?[x.jail===1?'1 uscita di prigione':x.jail+' uscite di prigione']:[])].join(', ')||'niente';
+function newGame(name,ov){return{st:'lobby',k:1,ps:{p1:{n:name,c:0,cash:0,jail:0}},own:{},lv:{},mo:{},asks:[],offers:[],dues:[],auc:null,q:[],wins:[],dice:null,ov:ov||{},log:[]}}
+const cleanName=(s,n,me)=>{n=String(n||'').trim().replace(/\s+/g,' ').slice(0,16);if(!n)fail('Scrivi un nome.');if(Object.keys(s.ps).some(p=>p!==me&&s.ps[p].n.toLowerCase()===n.toLowerCase()))fail('Questo nome è già preso.');return n};
+function addPlayer(s,name){
+ if(s.st!=='lobby')fail('La partita è già iniziata.');
+ name=cleanName(s,name);const used=Object.values(s.ps).map(p=>p.c);if(used.length>=8)fail('Siete già in 8.');
+ const id='p'+(++s.k);s.ps[id]={n:name,c:COL.findIndex((c,i)=>!used.includes(i)),cash:0,jail:0};return id;
+}
+/* who = {p: giocatore, bank: è il banchiere} */
+function act(s,who,a){
+ const nm=p=>s.ps[p].n,p=a.p||who.p;
+ const own=q=>{if(q!==who.p&&!(who.bank&&who.may.includes(q)))fail('Puoi muovere solo i tuoi soldi.')};
+ const bank=()=>{if(!who.bank)fail('Può farlo solo il Banchiere.')};
+ if(a.t==='start'){bank();if(s.st!=='lobby')fail('Partita già iniziata.');if(alive(s).length<2)fail('Servono almeno 2 giocatori.');
+  for(const q in s.ps)s.ps[q].cash=1500;s.st='play';for(const q in s.ps)s.pos[q]=0;note(s,'Inizia la partita: 1.500 M a testa');return}
+ if(a.t==='contract'){bank();const c=cp(s,a.i),o={price:amtOk(a.price)};if(c.str){o.r=a.r.map(v=>amtOk(v));o.h=amtOk(a.h)}s.ov[a.i]=o;note(s,`Il Banchiere ha corretto il contratto di ${c.n}`);return}
+ if(a.t==='pm'){bank();if(!['off','man','auto'].includes(a.v))fail('Scelta non valida.');s.pm=a.v;note(s,'Pedine sul tabellone: '+{off:'spente',man:'spostate a mano',auto:'mosse dai dadi'}[a.v]);return}
+ if(a.t==='tv'){bank();if(!PAN[a.k])fail('Scelta non valida.');s.tv={v:s.tv.v+1,on:{...s.tv.on,[a.k]:!s.tv.on[a.k]}};return}
+ if(s.st==='lobby')fail('La partita non è ancora iniziata.');
+ if(a.t==='finish'){bank();if(s.st!=='play')fail('La partita è già finita.');s.st='end';Object.assign(s,{auc:null,q:[],asks:[],offers:[],dues:[],wins:[]});s.win=alive(s).sort((x,y)=>val(s,y)-val(s,x))[0];note(s,`Partita conclusa: vince ${s.ps[s.win].n} con il patrimonio più alto`);return}
+ if(s.st==='end'&&!['adj','setProp'].includes(a.t))fail('La partita è finita.');
+ if(a.t==='adj')bank();else own(p);live(s,p);
+ const placed=q=>{if(s.wins.some(w=>w.p===q))fail(`Prima ${nm(q)} deve piazzare l'edificio vinto all'asta.`)};
+ const P=s.ps[p],i=a.i,c=i!=null?cp(s,i):null;
+ const isMine=()=>{if(s.own[i]!==p)fail(`${c.n} non è di ${P.n}.`)};
+ const other=q=>{live(s,q);if(q===p)fail('Scegli un altro giocatore.')};
+ switch(a.t){
+ case'buy':free(s,i);pay(s,p,c.price);s.own[i]=p;note(s,`${P.n} compra ${c.n} per ${M(c.price)}`);break;
+ case'in':{const n=amtOk(a.amt);P.cash+=n;if(a.via)delete s.vp[p];note(s,`${P.n} incassa ${M(n)} dalla Banca${a.why?': '+a.why:''}`);break}
+ case'out':{const n=amtOk(a.amt);pay(s,p,n);if(a.jail)freed(s,p);note(s,`${P.n} paga ${M(n)} alla Banca${a.why?': '+a.why:''}`);break}
+ case'give':{const n=amtOk(a.amt);other(a.to);pay(s,p,n);s.ps[a.to].cash+=n;note(s,`${P.n} paga ${M(n)} a ${nm(a.to)}`);break}
+ case'giveAll':{const n=amtOk(a.amt),o=alive(s).filter(q=>q!==p);pay(s,p,n*o.length);o.forEach(q=>s.ps[q].cash+=n);note(s,`${P.n} paga ${M(n)} a ogni giocatore`);break}
+ case'askAll':{const n=amtOk(a.amt);alive(s).filter(q=>q!==p).forEach(q=>s.asks.push({id:'a'+(++s.k),from:q,to:p,amt:n,why:'carta'}));note(s,`${P.n} chiede ${M(n)} a ogni giocatore`);break}
+ case'ask':{const n=amtOk(a.amt);other(a.to);s.asks.push({id:'a'+(++s.k),from:a.to,to:p,amt:n,why:''});note(s,`${P.n} chiede ${M(n)} a ${nm(a.to)}`);break}
+ case'rent':{const o=s.own[i];if(o===p)fail('È già tua: niente affitto.');const n=rent(s,i,a.dice,a.card);pay(s,p,n);s.ps[o].cash+=n;rentStat(s,i,p,o,n);
+  const k=s.asks.findIndex(x=>x.from===p&&x.i===i);if(k>=0)s.asks.splice(k,1);
+  note(s,`${P.n} paga ${M(n)} di affitto a ${nm(o)} per ${c.n}`);break}
+ case'askRent':{isMine();other(a.to);const n=rent(s,i,a.dice,a.card);if(s.asks.some(x=>x.i===i&&x.from===a.to))fail('Hai già chiesto questo affitto.');s.asks.push({id:'a'+(++s.k),from:a.to,to:p,amt:n,i,why:'affitto di '+c.n});note(s,`${P.n} chiede l'affitto di ${c.n} a ${nm(a.to)}: ${M(n)}`);break}
+ case'payAsk':{const x=s.asks.find(x=>x.id===a.id)||fail('Richiesta non più valida.');own(x.from);pay(s,x.from,x.amt);s.ps[x.to].cash+=x.amt;if(x.i!=null)rentStat(s,x.i,x.from,x.to,x.amt);s.asks=s.asks.filter(y=>y!==x);note(s,`${nm(x.from)} paga ${M(x.amt)} a ${nm(x.to)}${x.why?' ('+x.why+')':''}`);break}
+ case'noAsk':{const x=s.asks.find(x=>x.id===a.id)||fail('Richiesta non più valida.');if(![x.from,x.to].includes(who.p))bank();s.asks=s.asks.filter(y=>y!==x);note(s,`Richiesta annullata: ${M(x.amt)} da ${nm(x.from)} a ${nm(x.to)}`);break}
+ case'build':{isMine();if(!c.str)fail('Qui non si costruisce.');if(!full(s,i))fail('Serve la serie completa di questo colore.');
+  const g=inG(c.g);if(g.some(j=>s.mo[j]))fail('Una strada della serie è ipotecata.');const l=lvl(s,i);if(l===5)fail("C'è già un albergo.");
+  if(l>Math.min(...g.map(j=>lvl(s,j))))fail('Costruisci in modo equilibrato: prima le altre strade della serie.');
+  const k=stock(s);if(s.auc&&s.auc.b)fail("Prima chiudete l'asta dell'edificio.");s.wins.forEach(w=>w.b==='casa'?k.c--:k.a--);if(l<4&&k.c<1)fail('La Banca ha finito le case.');if(l===4&&k.a<1)fail('La Banca ha finito gli alberghi.');
+  pay(s,p,c.h);s.lv[i]=l+1;note(s,`${P.n} costruisce ${l===4?'un albergo':'una casa'} a ${c.n} per ${M(c.h)}`);break}
+ case'sell':{isMine();placed(p);const l=lvl(s,i);if(!l)fail('Non ci sono edifici da vendere.');
+  if(l<Math.max(...inG(c.g).map(j=>lvl(s,j))))fail('Vendi in modo equilibrato: prima dalle altre strade della serie.');
+  if(l===5&&stock(s).c<4)fail('La Banca non ha 4 case per sostituire l\'albergo: vendi tutti gli edifici della serie.');
+  const v=Math.floor(c.h/2);if(l===1)delete s.lv[i];else s.lv[i]=l-1;P.cash+=v;note(s,`${P.n} vende ${l===5?'un albergo':'una casa'} a ${c.n} per ${M(v)}`);break}
+ case'sellAll':{isMine();placed(p);if(!built(s,i))fail('Non ci sono edifici da vendere.');let v=0;inG(c.g).forEach(j=>{v+=lvl(s,j)*Math.floor(cp(s,j).h/2);delete s.lv[j]});P.cash+=v;note(s,`${P.n} vende tutti gli edifici della serie ${GR[c.g][0].toLowerCase()} per ${M(v)}`);break}
+ case'mort':isMine();placed(p);if(s.mo[i])fail('È già ipotecata.');if(built(s,i))fail('Prima vanno venduti gli edifici di tutta la serie.');s.mo[i]=1;P.cash+=mortV(s,i);note(s,`${P.n} ipoteca ${c.n} e incassa ${M(mortV(s,i))}`);break;
+ case'lift':isMine();if(!s.mo[i])fail('Non è ipotecata.');pay(s,p,liftV(s,i));delete s.mo[i];s.dues=s.dues.filter(d=>d.i!==i);note(s,`${P.n} riscatta ${c.n} per ${M(liftV(s,i))}`);break;
+ case'keep':{isMine();const d=s.dues.find(d=>d.i===i&&d.p===p)||fail('Niente da pagare.');pay(s,p,fee(s,i));s.dues=s.dues.filter(x=>x!==d);note(s,`${P.n} tiene ipotecata ${c.n} e paga ${M(fee(s,i))}`);break}
+ case'jailGet':if(Object.values(s.ps).reduce((t,q)=>t+q.jail,0)>=2)fail('Le 2 carte "Uscite gratis di prigione" sono già assegnate.');P.jail++;note(s,`${P.n} riceve una carta "Uscite gratis di prigione"`);break;
+ case'jailUse':if(!P.jail)fail('Non hai questa carta.');P.jail--;freed(s,p);note(s,`${P.n} usa la carta "Uscite gratis di prigione"`);break;
+ case'repairs':{const h=amtOk(a.h,0),al=amtOk(a.al,0);let n=0;mine(s,p).forEach(j=>{const l=lvl(s,j);n+=l===5?al:l*h});if(!n)fail('Nessun edificio: non paghi nulla.');pay(s,p,n);note(s,`${P.n} paga ${M(n)} di riparazioni`);break}
+ case'trade':{other(a.to);const f=(x,q)=>{const r={cash:amtOk(x.cash||0,0),jail:amtOk(x.jail||0,0),props:[...new Set(x.props)]};r.props.forEach(j=>canMove(s,j,q));if(q===p&&avail(s,q)<r.cash)fail(`Non hai ${M(r.cash)}.`);if(s.ps[q].jail<r.jail)fail(`${nm(q)} non ha abbastanza carte prigione.`);return r};
+  const g=f(a.give,p),t=f(a.get,a.to);if(!g.cash&&!g.jail&&!g.props.length&&!t.cash&&!t.jail&&!t.props.length)fail('Lo scambio è vuoto.');
+  if(a.re)s.offers=s.offers.filter(o=>!(o.id===a.re&&o.to===p));
+  s.offers.push({id:'o'+(++s.k),from:p,to:a.to,give:g,get:t});note(s,`${P.n} propone uno scambio a ${nm(a.to)}`);break}
+ case'yes':{const o=s.offers.find(o=>o.id===a.id)||fail('Proposta non più valida.');own(o.to);const A=o.from,B=o.to;placed(A);placed(B);
+  o.give.props.forEach(j=>canMove(s,j,A));o.get.props.forEach(j=>canMove(s,j,B));
+  if(s.ps[A].jail<o.give.jail||s.ps[B].jail<o.get.jail)fail('Una carta prigione non è più disponibile.');
+  pay(s,A,o.give.cash);pay(s,B,o.get.cash);s.ps[A].cash+=o.get.cash;s.ps[B].cash+=o.give.cash;
+  s.ps[A].jail+=o.get.jail-o.give.jail;s.ps[B].jail+=o.give.jail-o.get.jail;
+  o.give.props.forEach(j=>giveProp(s,j,B));o.get.props.forEach(j=>giveProp(s,j,A));
+  s.offers=s.offers.filter(x=>x!==o);note(s,`Scambio: ${nm(A)} dà ${sideTxt(s,o.give)}; ${nm(B)} dà ${sideTxt(s,o.get)}`);break}
+ case'no':{const o=s.offers.find(o=>o.id===a.id)||fail('Proposta non più valida.');if(![o.from,o.to].includes(who.p))bank();s.offers=s.offers.filter(x=>x!==o);note(s,`Scambio tra ${nm(o.from)} e ${nm(o.to)} annullato`);break}
+ case'auc':if(s.auc)fail("C'è già un'asta in corso.");free(s,i);openAuc(s,i);break;
+ case'aucB':{if(s.auc)fail("C'è già un'asta in corso.");if(s.wins.length)fail("Prima va piazzato l'edificio già vinto.");const b=a.b==='albergo'?'albergo':'casa',k=stock(s);if((b==='casa'?k.c:k.a)!==1)fail('Questa asta si apre solo per l\'ultimo edificio rimasto.');if(!spots(s,p,b).length)fail('Non hai una strada dove metterlo.');openAuc(s,null,b);break}
+ case'place':{const w=s.wins.find(w=>w.p===p)||fail('Niente da piazzare.');if(!spots(s,p,w.b).includes(i))fail('Qui non si può mettere adesso.');s.lv[i]=lvl(s,i)+1;s.wins=s.wins.filter(x=>x!==w);note(s,`${P.n} mette ${w.b==='casa'?'la casa vinta':"l'albergo vinto"} a ${c.n}`);break}
+ case'unplace':{const w=s.wins.find(w=>w.p===p)||fail('Niente da piazzare.');if(spots(s,p,w.b).length)fail('Puoi ancora piazzarlo.');P.cash+=w.hi;s.wins=s.wins.filter(x=>x!==w);note(s,`${P.n} non può più costruire: l'edificio torna alla Banca`);break}
+ case'bid':{const u=s.auc||fail('Asta già chiusa.');if((a.i!=null||a.b)&&(u.i!==a.i&&!u.b||(u.b||null)!==(a.b||null)))fail("L'asta è cambiata: ricontrolla.");if(u.b&&!spots(s,p,u.b).length)fail('Non hai una strada dove metterlo.');if(u.out.includes(p))fail('Ti sei già ritirato da questa asta.');if(u.by===p)fail("L'offerta più alta è già tua.");
+  const n=amtOk(a.amt),min=u.by?u.hi+1:10;if(n<min)fail(`Offerta minima: ${M(min)}.`);if(P.cash<n)fail(`${P.n} ha solo ${M(P.cash)}.`);u.hi=n;u.by=p;note(s,`${P.n} offre ${M(n)} per ${aucName(s,u)}`);checkAuc(s);break}
+ case'pass':{const u=s.auc||fail('Asta già chiusa.');if(u.by===p)fail("L'offerta più alta è tua: non puoi ritirarti.");if(!u.out.includes(p))u.out.push(p);note(s,`${P.n} si ritira dall'asta`);checkAuc(s);break}
+ case'aucEnd':bank();if(!s.auc)fail('Asta già chiusa.');closeAuc(s);break;
+ case'bust':{if(s.auc)fail("Prima chiudete l'asta in corso.");const to=a.to||null;if(to)other(to);
+  mine(s,p).forEach(j=>{P.cash+=lvl(s,j)*Math.floor((cp(s,j).h||0)/2);delete s.lv[j]});
+  s.wins=s.wins.filter(w=>w.p!==p);delete s.pos[p];delete s.jl[p];delete s.vp[p];s.dues=s.dues.filter(d=>d.p!==p);s.asks=s.asks.filter(x=>x.from!==p&&x.to!==p);s.offers=s.offers.filter(x=>x.from!==p&&x.to!==p);
+  const pr=mine(s,p);
+  if(to){s.ps[to].cash+=P.cash;s.ps[to].jail+=P.jail;pr.forEach(j=>giveProp(s,j,to));note(s,`${P.n} è in bancarotta: tutto passa a ${nm(to)}`)}
+  else{pr.forEach(j=>{delete s.own[j];delete s.mo[j]});note(s,`${P.n} è in bancarotta verso la Banca`)}
+  P.cash=0;P.jail=0;P.out=1;const al=alive(s);
+  if(al.length===1){s.st='end';s.win=al[0];s.q=[];note(s,`${nm(al[0])} vince la partita!`)}
+  else if(!to&&pr.length){s.q.push(...pr);openAuc(s,s.q.shift())}break}
+ case'adj':{const n=Number(String(a.amt).trim());if(!Number.isInteger(n)||!n||Math.abs(n)>1e6)fail('Scrivi una cifra valida, per esempio 50 o -50.');if(P.cash+n<0)fail('La correzione porterebbe il saldo sotto zero.');P.cash+=n;note(s,`Correzione del Banchiere: ${n>0?'aggiunti':'tolti'} ${M(Math.abs(n))} a ${P.n}`);break}
+ case'card':{const k=CARTE[a.c]||fail('Carta sconosciuta.'),e=k[2],go=x=>act(s,who,{p,...x}),why=k[1].split(':')[0];
+  if(e.in){if(e.sq===0){s.pos[p]=0;s.land[0]=(s.land[0]||0)+1;delete s.jl[p]}go({t:'in',amt:e.in,why})}else if(e.out)go({t:'out',amt:e.out,why});else if(e.all)go({t:'giveAll',amt:e.all});else if(e.ask)go({t:'askAll',amt:e.ask});
+  else if(e.h)go({t:'repairs',h:e.h,al:e.al});else if(e.jail)go({t:'jailGet'});else if(e.go){toJail(s,p);note(s,`${P.n} ${e.go}`)}
+  else if(e.via){if(a.sq!=null){goTo(s,p,sqOk(a.sq),1);note(s,`${P.n} avanza fino a ${sqN(a.sq)} con una carta`)}else if(a.via)go({t:'in',amt:200,why:'passaggio dal Via con una carta'});else note(s,`${P.n} si sposta con una carta`)}else fail('Scegli la casella dove sei arrivato.');break}
+ case'roll':{const d=a.d;if(!Array.isArray(d)||d.length!==2||d.some(x=>!Number.isInteger(x)||x<1||x>6))fail('Lancio non valido.');const o=s.dice,db=d[0]===d[1];
+  const n=a.x?0:db?(o&&o.p===p&&o.n<3?o.n:0)+1:0;s.dice={p,d,n,x:!!a.x,id:++s.k};const tot=d[0]+d[1],J=s.jl[p];let mv='';if(!a.x)s.dc[tot-2]++;
+  if(s.pm==='auto'&&!a.x){
+   if(J){s.dice.n=0;if(J.t)fail(`Prima paga 50 per uscire di prigione, poi avanzi di ${J.t}.`);
+    if(db){goTo(s,p,10+tot,1);mv=`. Doppio: esce di prigione e va a ${sqN(s.pos[p])}`}else{J.n++;if(J.n>=3){J.t=tot;mv='. Terzo tentativo: paga 50 e avanza'}else mv=`. Resta in prigione (tentativo ${J.n} di 3)`}}
+   else if(n===3)toJail(s,p);else{const k=((s.pos[p]||0)+tot)%40;goTo(s,p,k,1);mv=`, arriva a ${sqN(k)}`}}
+  note(s,`${P.n} lancia i dadi: ${d[0]} + ${d[1]} = ${tot}${mv}${J&&s.pm==='auto'?'':n===3?'. Terzo doppio di fila: in prigione!':n?'. Doppio!':''}`);break}
+ case'move':{const k=sqOk(a.sq);goTo(s,p,k,a.fwd);note(s,`${P.n} sposta la pedina a ${k===30?'Prigione':sqN(k)}`);break}
+ case'viaNo':delete s.vp[p];note(s,`${P.n} non incassa per il Via`);break;
+ case'setProp':{bank();if(s.auc&&s.auc.i===i)fail('È all\'asta.');const o=a.own||null,l=amtOk(a.lv||0,0);if(l>5||l&&!c.str)fail('Numero di edifici non valido.');if(o)live(s,o);else if(l||a.mo)fail('Senza proprietario non può avere edifici o ipoteca.');if(l&&a.mo)fail('Non può essere ipotecata con edifici.');
+  if(o)s.own[i]=o;else delete s.own[i];if(l)s.lv[i]=l;else delete s.lv[i];if(a.mo)s.mo[i]=1;else delete s.mo[i];s.dues=s.dues.filter(d=>d.i!==i);const k=stock(s);if(k.c<0||k.a<0)fail('Non ci sono abbastanza edifici in Banca.');
+  note(s,`Correzione del Banchiere su ${c.n}`);break}
+ default:fail('Azione sconosciuta.')}
+}
+/* documento salvato: b=banchiere, m=dispositivi, s=stato, u=mosse annullabili (tutto testo, così il database non altera i dati) */
+function step(doc,uid,a){
+ if(!doc)fail('Partita non trovata.');
+ const m={...doc.m},s=norm(JSON.parse(doc.s));let u=JSON.parse(doc.u||'[]'),b=doc.b;
+ const out=()=>({b,m,s:JSON.stringify(s),u:JSON.stringify(u)});
+ if(a.t==='join'){if(m[uid]&&!'?*'.includes(m[uid][0]))fail('Sei già nella partita.');m[uid]=addPlayer(s,a.name);return out()}
+ if(a.t==='claim'){if(m[uid]&&!'?*'.includes(m[uid][0]))fail('Sei già nella partita.');if(!s.ps[a.who])fail('Giocatore non trovato.');m[uid]='?'+a.who;return out()}
+ if(a.t==='watch'){if(m[uid]&&m[uid][0]!=='?')fail('Sei già collegato.');if(Object.keys(m).length>40)fail('Troppi dispositivi collegati.');m[uid]='*';return out()}
+ const me=m[uid];if(!me||me[0]==='?'||me==='*')fail('Non sei ancora nella partita.');
+ const may=Object.keys(s.ps).filter(p=>!Object.values(m).includes(p)),who={p:me,bank:me===b,may};EYE=who.bank?[me,...may]:[me];
+ if(a.t==='claimOk'||a.t==='claimNo'){const x=m[a.uid];if(!x||x[0]!=='?')fail('Richiesta non più valida.');
+  if(a.t==='claimOk'){const p=x.slice(1);if(!s.ps[p])fail('Giocatore non trovato.');for(const k in m)if(m[k]===p&&k!==uid)delete m[k];if(me===p)fail('Questo giocatore sei tu.');m[a.uid]=p;note(s,`${s.ps[p].n} rientra da un altro telefono`)}else delete m[a.uid];return out()}
+ if(['add','kick','banker','undo','unlink'].includes(a.t)&&!who.bank)fail('Può farlo solo il Banchiere.');
+ if(a.t==='add'){addPlayer(s,a.name);return out()}
+ if(a.t==='kick'){if(s.st!=='lobby')fail('La partita è già iniziata.');if(a.who===b)fail('Il Banchiere non si può togliere.');delete s.ps[a.who];for(const k in m)if(m[k]===a.who||m[k]==='?'+a.who)delete m[k];return out()}
+ if(a.t==='unlink'){if(a.who===b)fail('Prima passa il ruolo di Banchiere.');if(!s.ps[a.who]||may.includes(a.who))fail('Questo giocatore non ha un telefono collegato.');for(const k in m)if(m[k]===a.who)delete m[k];note(s,`Il telefono di ${s.ps[a.who].n} è scollegato: ora agisce il Banchiere`);return out()}
+ if(a.t==='banker'){if(!s.ps[a.who])fail('Giocatore non trovato.');if(!Object.values(m).includes(a.who))fail('Questo giocatore non ha un telefono collegato.');b=a.who;note(s,`${s.ps[b].n} è il nuovo Banchiere`);return out()}
+ if(a.t==='undo'){const z=u.pop();if(!z)fail("Non c'è niente da annullare.");if(a.id!=null&&String(z.id)!==String(a.id))fail('Nel frattempo è cambiato qualcosa: ricontrolla.');const{log,dice,dc,h,tv,pm}=s;const n=s.k;for(const k in s)delete s[k];Object.assign(s,norm(z.s),{log,h,tv,pm,k:n+1},z.r?{}:{dice,dc});note(s,`Annullato: ${z.x}`);track(s);return out()}
+ const{log,h,tv,pm,...snap}=norm(JSON.parse(doc.s));
+ act(s,who,a);track(s);
+ if(a.t==='start')u=[];else if(!['pm','tv'].includes(a.t)&&(a.t!=='roll'||s.pm==='auto'&&!a.x)){u.push({x:s.log[0].x,r:a.t==='roll'?1:0,id:doc.s.length+'-'+s.log[0].t,s:snap});if(u.length>16)u.shift()}
+ return out();
+}
+</script>
+
+<script type="module">
+/* ---------- COLLEGAMENTO: Firebase oppure prova sul dispositivo ---------- */
+const VER='13.5.1',$=q=>document.querySelector(q);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+function localNet(){
+ let uid;try{uid=sessionStorage.cdbUid||(sessionStorage.cdbUid='u'+Math.random().toString(36).slice(2))}catch{uid='u1'}
+ const mem={},K=c=>'cdb:'+c,read=c=>{const t=store.get(K(c))??mem[c];return t?JSON.parse(t):null};
+ let cur;addEventListener('storage',e=>{if(cur&&e.key===K(cur.c)){if(!e.newValue)delete mem[cur.c];cur.f(read(cur.c))}});
+ return{demo:true,uid,listen(c,f){cur={c,f};f(read(c));return()=>{cur=null}},
+  async tx(c,fn){const d=fn(read(c));if(d===undefined)return;const t=JSON.stringify(d);mem[c]=t;store.set(K(c),t);if(cur&&cur.c===c)cur.f(d)},
+  async del(c){delete mem[c];store.set(K(c),null);if(cur)cur.f(null)},conn(f){f(true)}};
+}
+async function fireNet(cfg){
+ if(!cfg.databaseURL)throw new Error('In config.js manca "databaseURL": copialo dalla pagina Realtime Database di Firebase.');
+ const u=`https://www.gstatic.com/firebasejs/${VER}/firebase-`;
+ const[A,U,D]=await Promise.all([import(u+'app.js'),import(u+'auth.js'),import(u+'database.js')]);
+ const app=A.initializeApp(cfg),au=U.getAuth(app);await au.authStateReady();
+ const user=au.currentUser||(await U.signInAnonymously(au)).user,db=D.getDatabase(app),R=c=>D.ref(db,'games/'+c);
+ return{uid:user.uid,listen:(c,f,e)=>D.onValue(R(c),x=>f(x.val()),e),
+  tx:(c,fn)=>D.runTransaction(R(c),fn,{applyLocally:false}),del:c=>D.remove(R(c)),
+  conn:f=>D.onValue(D.ref(db,'.info/connected'),x=>f(x.val()===true))};
+}
+/* ---------- STATO DELLO SCHERMO ---------- */
+let net,code=null,doc,S=null,off=null,online=true,tab='gioco',as=null,sheet=null,D={},busy=false,filt='tutti',lastLog=null,seen=new Set;
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const myId=()=>{const x=doc?.m?.[net.uid];return x&&!'?*'.includes(x[0])?x:null};
+let asPlayer=false,auto=null,zoom=false,loc=null,fin='c';
+const isView=()=>doc?.m?.[net.uid]==='*'&&!asPlayer;
+const wide=()=>matchMedia('(min-width:900px) and (orientation:landscape)').matches;
+const mySh=()=>{try{return JSON.parse(store.get('cdb-show'))||{prop:true,ped:true,borghi:true}}catch{return{prop:true}}};
+const show=()=>{if(!isView())return mySh();if(!loc||loc.v!==S.tv.v)loc={v:S.tv.v,on:{...S.tv.on}};return loc.on};
+const whoI=p=>`<span class="who"><i style="background:${col(p)}"></i>${nm(p)}</span>`;
+const ini=p=>esc([...S.ps[p].n][0].toUpperCase()),inkOf=p=>[0,5,6,7].includes(S.ps[p].c)?'#fff':'#1c1517';
+const isBank=()=>!!myId()&&myId()===doc.b;
+const linked=p=>Object.values(doc.m).includes(p);
+const P=()=>as&&isBank()&&S.ps[as]&&!S.ps[as].out&&!linked(as)?as:myId();
+const die=n=>`<b class="die" aria-hidden="true">${[1,2,3,4,5,6,7,8,9].map(k=>`<s${({1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]})[n].includes(k)?' class="on"':''}></s>`).join('')}</b>`;
+const d6=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
+const nm=p=>esc(S.ps[p]?.n),col=p=>COL[S.ps[p]?.c]||'#777';
+const btn=(l,a,d={},c='')=>`<button class="${c}" data-a="${a}"${Object.entries(d).map(([k,v])=>` data-${k}="${esc(v)}"`).join('')}>${l}</button>`;
+const inp=(k,ph='',num=1)=>`<input id="f-${k}" data-k="${k}" value="${esc(D[k]??'')}" placeholder="${esc(ph)}" ${num?'inputmode="numeric" autocomplete="off"':'autocomplete="off" maxlength="16"'}>`;
+const sel=(k,o)=>{if(!o.some(x=>x[0]===D[k]))D[k]=o[0]?.[0];return`<select id="f-${k}" data-k="${k}">${o.map(([v,l])=>`<option value="${esc(v)}"${v===D[k]?' selected':''}>${esc(l)}</option>`).join('')}</select>`};
+const chk=(k,l,extra='')=>`<label class="chk"><input type="checkbox" id="f-${k}" data-k="${k}"${D[k]?' checked':''}>${extra}<span>${l}</span></label>`;
+const others=p=>alive(S).filter(q=>q!==p).map(q=>[q,S.ps[q].n]);
+let tt;function toast(t,bad){const e=$('#toast');e.textContent=t;e.className=bad?'bad':'';e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,bad?5500:3000)}
+
+/* ---------- SCHERMATE ---------- */
+function home(msg){
+ const last=store.get('cdb-last');
+ return`<div class="home"><div class="wrap"><h1>Cassa dei Borghi</h1><div class="signs" aria-hidden="true"><i style="border-color:#0a62b0">Pergola</i><i style="border-color:#f28c0f">Sarnano</i><i style="border-color:#ffe11a">Treia</i><i style="border-color:#df1f2b">Cingoli</i><i style="border-color:#12924a">San Ginesio</i></div>
+ <p>I soldi della partita sul telefono di tutti, senza banconote.</p>${net.demo?'<p><strong>Modalità prova:</strong> i dati restano su questo dispositivo finché non colleghi Firebase.</p>':''}
+ ${msg?`<div class="card" role="alert">${esc(msg)}</div>`:''}
+ <div class="card"><label>Il tuo nome o soprannome${inp('name','Per esempio: Lollo',0)}</label>
+ <div class="acts">${btn('Crea una partita','create',{},'main')}</div>
+ <label>Hai un codice partita?${inp('code','6 caratteri',0)}</label>${chk('watch','Entro come visualizzatore: guardo e basta, senza giocare')}${btn('Entra nella partita','enter')}
+ ${last?btn('Riprendi '+esc(last),'resume',{},'link'):''}</div></div></div>`}
+function gate(){
+ const x=doc.m[net.uid],w=x&&x[0]==='?';
+ let h=`<h2>Partita ${esc(code)}</h2>`;
+ if(w)h+=`<p>Richiesta inviata: un giocatore già collegato deve confermare che sei ${nm(x.slice(1))}.</p>`;
+ else{h+=chk('watch','Entro come visualizzatore: guardo e basta, senza giocare');if(D.watch)h+=`<div class="acts">${btn('Guarda la partita','watch',{},'main')}</div>`;
+ else if(S.st==='lobby')h+=`<label>Il tuo nome o soprannome${inp('name','',0)}</label><div class="acts">${btn('Entra','join',{},'main')}</div>`;
+ else h+='<p>La partita è già iniziata.</p>'}
+ if(!w&&!D.watch)h+=`<h3>${S.st==='lobby'?'Sei già in elenco?':'Chi sei?'}</h3><p class="mut">Se hai cambiato telefono, scegli il tuo nome.</p><div class="acts">${Object.keys(S.ps).map(p=>btn(nm(p),'claim',{who:p})).join('')}</div>`;
+ return`<div class="home"><div class="wrap"><h1>Cassa dei Borghi</h1><div class="card">${h}${btn('Torna all\'inizio','leave',{},'link')}</div></div></div>`}
+const PM={off:'Spente: solo sul tabellone vero',man:'Le spostate voi a mano',auto:'Le muovono i dadi dell\'app'};
+const pmSel=()=>`<div class="acts" style="margin-top:0">${Object.entries(PM).map(([k,l])=>btn(l,'pm',{v:k},S.pm===k?'main':'')).join('')}</div><p class="mut">Il Banchiere può cambiarlo anche durante la partita.</p>`;
+const claims=()=>Object.entries(doc.m).filter(([k,v])=>v[0]==='?').map(([k,v])=>`<div class="todo"><p><strong>Un nuovo telefono dice di essere ${nm(v.slice(1))}.</strong> Confermi?</p><div class="row">${btn('Sì, è '+nm(v.slice(1)),'claimOk',{uid:k},'main')}${btn('No','claimNo',{uid:k})}</div></div>`).join('');
+function lobby(){
+ const b=isBank();
+ return`<header><div class="wrap"><div class="top"><span>Codice partita</span>${btn('Esci','leave')}</div><div class="num bal">${esc(code)}</div></div></header><main class="wrap">${claims()}
+ <h2>Invita gli amici</h2><p>Manda il link, oppure fai scrivere il codice nella pagina iniziale.</p>${btn('Condividi il link','share',{},'main')}
+ <h2>Pedine sul tabellone digitale</h2>${b?pmSel():`<p>${PM[S.pm]}</p>`}
+ <h2>Giocatori</h2>${Object.keys(S.ps).map(p=>`<div class="pl"><i style="background:${col(p)}"></i><div><strong>${nm(p)}</strong><br><small>${p===doc.b?'Banchiere':Object.values(doc.m).includes(p)?'Collegato':'Senza telefono'}</small></div>${b&&p!==doc.b?btn('Togli','kick',{who:p}):'<span></span>'}</div>`).join('')}
+ ${b?`<h3 style="margin-top:22px">Qualcuno è senza telefono?</h3><p class="mut">Aggiungilo tu: muoverai i suoi soldi dal tuo.</p><div class="row">${inp('add','Nome',0)}${btn('Aggiungi','add')}</div><div class="acts" style="margin-top:26px">${btn('Inizia: 1.500 M a testa','start',{},'main')}</div>`:'<p style="margin-top:22px"><strong>Aspettate che il Banchiere inizi la partita.</strong></p>'}</main>`}
+let lastDie=null;
+function dadi(p){const d=S.dice,nw=d&&lastDie!==null&&d.id!==lastDie;lastDie=d?d.id:0;
+ return`<div class="dice${nw?' new':''}">${d?die(d.d[0])+die(d.d[1]):''}${btn('Lancia i dadi','roll',{},'main')}${d?`<p role="status"><strong>${nm(d.p)}: ${d.d[0]+d.d[1]}</strong>${d.n===3?'. Terzo doppio di fila: va in prigione!':d.n&&!S.jl[d.p]?'. Doppio, tira di nuovo.':d.x?' (per la carta)':''}</p>`:''}</div>`}
+function todos(p){
+ let h=claims();const u=S.auc;
+ if(u){const pr=u.b?cp(S,spots(S,p,u.b)[0]??0).h:cp(S,u.i).price,ok=!u.b||spots(S,p,u.b).length,ref=u.b?{b:u.b}:{i:u.i},out=u.out.includes(p),min=u.by?u.hi+1:10;
+  h+=`<div class="todo"><h3>Asta: ${esc(aucName(S,u))}</h3><p>${u.by?`Offerta più alta: <strong>${M(u.hi)}</strong> di ${nm(u.by)}`:'Nessuna offerta. Si parte da 10 M.'} <span class="mut">${ok?(u.b?'Per te costerebbe ':'Prezzo di listino ')+M(pr)+'.':''}${S.q.length?` Dopo: altre ${S.q.length}.`:''}</span></p>`;
+  if(!S.ps[p].out){if(u.by===p)h+='<p>Stai vincendo tu.</p>';else if(out)h+=ok?'<p>Ti sei ritirato.</p>':'<p>Non hai strade dove metterlo.</p>';
+  else h+=`<div class="row">${[...new Set([min,u.hi+10,u.hi+50])].filter(n=>n>=min).map(n=>btn(M(n),'bid',{amt:n,...ref},'main')).join('')}</div><div class="row" style="margin-top:8px">${inp('bid','Altra offerta')}${btn('Offri','bid',ref)}${btn('Mi ritiro','pass')}</div>`}
+  if(isBank())h+=btn(u.by?'Chiudi e assegna a '+nm(u.by):'Chiudi senza vendere','aucEnd',{},'link');h+='</div>'}
+ if(S.vp[p])h+=`<div class="todo"><p><strong>${p===myId()?'Sei passato':nm(p)+' è passato'} dal Via.</strong></p><div class="row">${btn('Incassa 200 M','in',{amt:200,why:'passaggio dal Via',via:1},'main')}${btn('Già incassati','viaNo')}</div></div>`;
+ S.wins.filter(w=>w.p===p).forEach(w=>{const x=spots(S,p,w.b);h+=`<div class="todo"><p><strong>Hai vinto ${w.b==='casa'?'la casa':"l'albergo"}.</strong> ${x.length?'Dove lo costruisci?':'Non hai più strade adatte.'}</p><div class="row">${x.length?x.map(i=>btn(esc(cp(S,i).n),'place',{i},'main')).join(''):btn('Restituisci e riprendi i soldi','unplace')}</div></div>`});
+ S.dues.filter(d=>d.p===p).forEach(d=>h+=`<div class="todo"><p>Hai ricevuto <strong>${esc(cp(S,d.i).n)}</strong> ipotecata: decidi subito.</p><div class="row">${btn('Riscatta: '+M(liftV(S,d.i)),'lift',{i:d.i},'main')}${btn('Tieni ipotecata: '+M(fee(S,d.i)),'keep',{i:d.i})}</div></div>`);
+ S.asks.filter(x=>x.from===p).forEach(x=>h+=`<div class="todo"><p><strong>${nm(x.to)} ti chiede ${M(x.amt)}</strong>${x.why?' ('+esc(x.why)+')':''}</p><div class="row">${btn('Paga '+M(x.amt),'payAsk',{id:x.id},'main')}${btn('Rifiuta','noAsk',{id:x.id})}</div></div>`);
+ S.offers.filter(o=>o.to===p).forEach(o=>h+=`<div class="todo"><p><strong>${nm(o.from)} propone uno scambio</strong></p><p>Ricevi: ${esc(sideTxt(S,o.give))}<br>Dai: ${esc(sideTxt(S,o.get))}</p>${[...o.give.props].some(i=>S.mo[i])?'<p>Ricevi proprietà ipotecate: dovrai riscattarle o pagare il 10%.</p>':''}<div class="row">${btn('Accetta','yes',{id:o.id},'main')}${btn('Rifiuta','no',{id:o.id})}${btn('Controproponi','counter',{id:o.id})}</div></div>`);
+ return h}
+const waits=p=>[...S.asks.filter(x=>x.to===p).map(x=>`<div class="pl"><i></i><div>Aspetti ${M(x.amt)} da ${nm(x.from)}</div>${btn('Annulla','noAsk',{id:x.id})}</div>`),...S.offers.filter(o=>o.from===p).map(o=>`<div class="pl"><i></i><div>Scambio proposto a ${nm(o.to)}<br><small>Dai: ${esc(sideTxt(S,o.give))}. Ricevi: ${esc(sideTxt(S,o.get))}.</small></div>${btn('Ritira','no',{id:o.id})}</div>`)].join('');
+function here(p){
+ if(S.pm==='off'||S.st!=='play'||S.ps[p].out)return'';const k=S.pos[p]||0,x=SQ[k],J=S.jl[p];let a='';
+ if(J)a=btn(J.t?`Pago 50 e avanzo di ${J.t}`:'Pago 50 ed esco','out',{amt:50,why:'uscita di prigione',jail:1},'main')+(S.ps[p].jail?btn('Uso la carta','jailUse'):'');
+ else if(typeof x==='number'){const o=S.own[x];a=btn(!o?'Compra o asta':o===p?'Apri':S.mo[x]?'Vedi: è ipotecata':'Paga l\'affitto','prop',{i:x},o===p?'':'main')}
+ else if(x==='Probabilità'||x==='Imprevisti')a=btn('Ho pescato la carta','deckAt',{m:x[0]==='P'?'p':'i'},'main');
+ else if(k===4)a=btn('Pago 200','out',{amt:200,why:'Alla scoperta di Arcevia'},'main');else if(k===38)a=btn('Pago 100','out',{amt:100,why:'Viaggio di lusso a Grottammare'},'main');
+ return`<div class="here"><p>${p===myId()?'Sei':nm(p)+' è'} ${J?'<strong>in prigione</strong>'+(J.n?`, tentativi falliti: ${J.n}`:''):`su <strong>${esc(k===10?'Prigione, solo in transito':sqN(k))}</strong>`}</p><div class="row">${a}${btn('Sposta la pedina','sheet',{s:'move'})}</div></div>`}
+const top5=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+const bars=(x,f=String)=>{const m=Math.max(...x.map(e=>e[1]),1);return x.map(([l,v])=>`<div class="br" title="${esc(l)}: ${esc(f(v))}"><span>${esc(l)}</span><u style="width:${v/m*100}%"></u><b>${esc(f(v))}</b></div>`).join('')};
+const PF={
+ borghi(){return`<table><tr><th></th><th>Borghi</th><th>Serie</th><th>Case</th><th>Alberghi</th></tr>${Object.keys(S.ps).map(p=>{const x=mine(S,p);return`<tr><td>${whoI(p)}</td><td>${x.length}</td><td>${Object.keys(GR).filter(g=>inG(g).every(i=>S.own[i]===p)).length}</td><td>${x.reduce((t,i)=>t+lvl(S,i)%5,0)}</td><td>${x.filter(i=>lvl(S,i)===5).length}</td></tr>`}).join('')}</table>`},
+ affitti(){const t=S.top;return`<table><tr><th></th><th>Incassati</th><th>Pagati</th></tr>${Object.keys(S.ps).map(p=>`<tr><td>${whoI(p)}</td><td>${fmt(S.sr[p]||0)}</td><td>${fmt(S.sp[p]||0)}</td></tr>`).join('')}</table>${t?`<p style="margin-top:8px">Il più alto: <strong>${M(t.n)}</strong> da ${nm(t.from)} a ${nm(t.to)} per ${esc(BO[t.i][0])}</p>`:''}`},
+ redditizi(){const x=top5(Object.fromEntries(Object.entries(S.br).map(([i,b])=>[i,b[0]]))).slice(0,6).map(([i,v])=>[BO[i][0],v]);return x.length?bars(x,fmt):'<p class="mut">Ancora nessun affitto pagato.</p>'},
+ dadi(){const m=Math.max(...S.dc,1),n=S.dc.reduce((a,b)=>a+b,0);return n?`<div class="cols">${S.dc.map((v,k)=>`<div title="${k+2}: ${v} volte"><b>${v||''}</b><u style="height:${v/m*72}%"></u><span>${k+2}</span></div>`).join('')}</div><p class="mut">${n} ${n===1?'lancio':'lanci'} con l'app</p>`:'<p class="mut">Ancora nessun lancio con l\'app.</p>'},
+ caselle(){const x=top5(S.land).slice(0,6).map(([k,v])=>[sqN(k)+(['Probabilità','Imprevisti'].includes(sqN(k))?` (${k<10?'lato 1':k<20?'lato 2':k<30?'lato 3':'lato 4'})`:''),v]);return x.length?bars(x):'<p class="mut">Si riempie quando le pedine sono attive.</p>'},
+ mosse(){return`<ul class="log">${S.log.slice(0,5).map(l=>`<li><span>${esc(l.x)}</span></li>`).join('')}</ul>`}};
+const panels=()=>{const o=show();return Object.keys(PF).filter(k=>o[k]).map(k=>`<section class="pn"><h3>${PAN[k]}</h3>${PF[k]()}</section>`).join('')};
+function board(inner=''){
+ const o=show();
+ return`<div class="bscroll" id="bs"><div class="bd${zoom?' big':''}">${SQ.map((x,k)=>{
+  const[c,w]=k<=10?[11-k,11]:k<=20?[1,21-k]:k<=30?[k-19,1]:[11,k-29],pr=typeof x==='number',ow=pr&&o.prop?S.own[x]:null,l=pr&&o.prop?lvl(S,x):0,ab={Via:'Via',Probabilità:'P','Imprevisti':'?',Arcevia:'−200',Grottammare:'−100',Prigione:'Trans.',Parcheggio:'Parch.','In prigione!':'Prig.'};
+  const pw=o.ped&&S.pm!=='off'&&S.st!=='lobby'?alive(S).filter(p=>(S.pos[p]||0)===k):[],t=sqN(k)+(ow?', di '+S.ps[ow].n:'')+(l?l===5?', albergo':`, ${l} case`:'')+(pw.length?', pedine: '+pw.map(p=>S.ps[p].n).join(', '):'');
+  return`<button class="sq${pr?'':' spec'}${pr&&o.prop&&S.mo[x]?' mo':''}" data-a="sq" data-k="${k}" style="grid-area:${w}/${c}" aria-label="${esc(t)}" title="${esc(t)}">${pr?`<span class="band" style="background:${GR[BO[x][1]][1]}">${l===5?'<s class="h"></s>':'<s></s>'.repeat(l)}</span>`:''}<span class="nm sh1"><span>${esc(sqN(k))}${k===4?'<br>−200':k===38?'<br>−100':''}</span><em>${pr?'':ab[x]}</em></span>${ow?`<span class="ow" style="background:${col(ow)};color:${inkOf(ow)}">${ini(ow)}</span>`:''}${pw.length?`<span class="pw">${pw.map(p=>`<i${S.jl[p]?' class="jl"':''} style="background:${col(p)};color:${inkOf(p)}">${ini(p)}</i>`).join('')}</span>`:''}</button>`}).join('')}<div class="mid">${inner}</div></div></div>`}
+const diceBox=()=>{const d=S.dice,nw=d&&lastDie!==null&&d.id!==lastDie;lastDie=d?d.id:0;return d?`<div class="dice${nw?' new':''}">${die(d.d[0])+die(d.d[1])}<p><strong>${nm(d.p)}: ${d.d[0]+d.d[1]}</strong>${d.n===3?'. In prigione!':d.n?'. Doppio!':''}</p></div>`:''};
+const aucBox=()=>S.auc?`<div class="todo" style="margin:0"><h3>Asta: ${esc(aucName(S,S.auc))}</h3>${S.auc.by?`<strong>${M(S.auc.hi)}</strong>, ${nm(S.auc.by)}`:'Si parte da 10 M'}</div>`:'';
+function finale(){
+ const ids=Object.keys(S.ps),rk=[...ids].sort((a,b)=>(b===S.win)-(a===S.win)||val(S,b)-val(S,a)),n=ids.length,H=S.h.map(q=>fin==='c'?q.slice(0,n):q.slice(n)),W=isView()&&wide()?Math.round(innerWidth*.72):Math.min(innerWidth,760)-32,Hh=isView()&&wide()?Math.round(innerHeight*.36):280,L=isView()&&wide()?64:48,R=isView()&&wide()?150:96,T=26,B=28,mx=Math.max(100,...H.flat()),st=[50,100,200,500,1000,2000,5000,10000].find(v=>mx/v<=5)||20000,top=Math.ceil(mx/st)*st,X=i=>L+(W-L-R)*(H.length>1?i/(H.length-1):0),Y=v=>T+(Hh-T-B)*(1-v/top);
+ const lab=ids.map((p,j)=>({p,y:Y(H.at(-1)?.[j]||0)})).sort((a,b)=>a.y-b.y);lab.forEach((l,i)=>{if(i&&l.y-lab[i-1].y<16)l.y=lab[i-1].y+16});const ov=lab.at(-1).y-(Hh-B+4);if(ov>0)lab.forEach(l=>l.y-=ov);
+ return`<div style="width:100%;text-align:left"><h2 style="margin-top:14px">Vince ${nm(S.win)}!</h2><table class="pn"><tr><th></th><th>Soldi</th><th>Patrimonio</th></tr>${rk.map(p=>`<tr><td>${whoI(p)}${S.ps[p].out?' <small>bancarotta</small>':''}</td><td style="text-align:right">${fmt(S.ps[p].cash)}</td><td>${fmt(val(S,p))}</td></tr>`).join('')}</table>
+ <div class="hh"><h3>Andamento della partita</h3></div><div class="two" style="max-width:360px">${btn('Soldi','fin',{v:'c'},fin==='c'?'main':'')}${btn('Patrimonio','fin',{v:'v'},fin==='v'?'main':'')}${isView()&&wide()?btn('Opzioni','sheet',{s:'show'}):''}</div>
+ <div class="chart" id="chart" data-l="${L}" data-w="${W-L-R}"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Andamento di ${fin==='c'?'soldi':'patrimonio'} per giocatore">${Array.from({length:top/st+1},(_,i)=>i*st).map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('')}<text class="ax" x="${L}" y="${Hh-6}">Inizio</text><text class="ax" x="${W-R}" y="${Hh-6}" text-anchor="end">Fine</text>${ids.map((p,j)=>`<polyline fill="none" stroke="${col(p)}" stroke-width="2" stroke-linejoin="round" points="${H.map((q,i)=>X(i).toFixed(1)+','+Y(q[j]).toFixed(1)).join(' ')}"/>`).join('')}${lab.map(l=>`<circle cx="${W-R+9}" cy="${l.y}" r="4" fill="${col(l.p)}"/><text x="${W-R+17}" y="${l.y+4}">${esc(S.ps[l.p].n.slice(0,10))}</text>`).join('')}<line id="xh" y1="${T}" y2="${Hh-B}" stroke="var(--ink)" visibility="hidden"/></svg><div id="tip" hidden></div></div><p class="mut">Il patrimonio somma soldi, prezzo delle proprietà (metà se ipotecate) ed edifici.</p></div>`}
+function tavola(){
+ const b=isBank();
+ return`<div class="tvbar">${btn('Cosa mostrare','sheet',{s:'show'})}${btn(zoom?'Riduci':'Ingrandisci','zoom')}</div>${S.pm==='off'?'<p class="mut">Le pedine sono spente.'+(b?' Puoi attivarle qui sotto.':' Può attivarle il Banchiere.')+'</p>':'<p class="mut">Tocca una casella per i dettagli o per portarci la tua pedina.</p>'}${board(diceBox()+aucBox())}<div class="pns">${panels()}</div>${b?'<h2>Pedine</h2>'+pmSel():''}`}
+function tv(){
+ const w=wide(),end=S.st==='end',h=`<div class="mh"><h1>Cassa dei Borghi</h1>${S.st==='lobby'?'':diceBox()}<div>${btn('Cosa mostrare','sheet',{s:'show'})} <span>Codice ${esc(code)}</span></div></div>${aucBox()}`,x=end?finale():S.st==='lobby'?`<h2>In attesa che inizi la partita</h2><p>${Object.keys(S.ps).map(whoI).join(' &nbsp; ')}</p>`:`<div class="pns">${panels()}</div>`;
+ return`${online?'':'<div class="off" role="alert">Senza connessione: la vista è ferma.</div>'}<main class="wrap tv">${w?board((end?'':h)+x):board(diceBox()+aucBox())+x+`<div class="tvbar">${btn('Cosa mostrare','sheet',{s:'show'})}${btn(zoom?'Riduci':'Ingrandisci','zoom')}</div>`}</main>`}
+function gioco(p){
+ const me=S.ps[p],w=waits(p);let h='';
+ if(S.st==='end')h+=finale();
+ h+=todos(p);
+ if(S.st==='play'&&!me.out)h+=dadi(p)+here(p);
+ if(!me.out&&S.st==='play')h+=`<div class="two" style="margin-top:14px">${btn('Sono su un borgo','sheet',{s:'luoghi'},'main')}${btn('Ho pescato una carta','sheet',{s:'deck'},'main')}</div>
+ <div class="tri" style="margin-top:8px">${btn('Via<br>+200','in',{amt:200,why:'passaggio dal Via',via:1})}${btn('Arcevia<br>−200','out',{amt:200,why:'Alla scoperta di Arcevia'})}${btn('Lusso<br>−100','out',{amt:100,why:'Viaggio di lusso a Grottammare'})}${btn('Prigione<br>−50','out',{amt:50,why:'uscita di prigione',jail:1})}${btn('Paga un<br>giocatore','sheet',{s:'give'})}${btn('Altro<br>importo','sheet',{s:'cards'})}</div>`;
+ if(w)h+=`<h2>In attesa</h2>${w}`;
+ if(!me.out){const x=mine(S,p),gs=Object.keys(GR).filter(g=>x.some(i=>BO[i][1]===g)),nc=x.reduce((t,i)=>t+(lvl(S,i)%5),0),na=x.filter(i=>lvl(S,i)===5).length;
+  h+=`<div class="hh"><h2>${p===myId()?'I miei borghi':'Borghi di '+nm(p)}</h2>${S.st==='play'?btn('Scambia','sheet',{s:'trade'}):''}</div>`;
+  h+=x.length?`<p class="mut">${x.length} ${x.length===1?'borgo':'borghi'}, ${nc} ${nc===1?'casa':'case'}, ${na} ${na===1?'albergo':'alberghi'}${me.jail?`, ${me.jail} uscita di prigione`:''}</p><div class="g">${gs.flatMap(g=>inG(g).filter(i=>S.own[i]===p)).map(i=>card(i,1)).join('')}</div>`:`<p class="mut">Ancora nessuno. Quando finisci su un borgo libero, tocca "Sono su un borgo" per comprarlo.</p>`}
+ h+=`<h2>Gli altri</h2>${Object.keys(S.ps).filter(q=>q!==p||me.out).map(q=>{const x=mine(S,q);return`<div class="ot${S.ps[q].out?' out':''}"><p><i style="background:${col(q)}"></i><strong>${nm(q)}</strong>${q===doc.b?' <small>Banchiere</small>':''}${S.ps[q].out?' <small>fuori dal gioco</small>':''}${S.ps[q].jail?` <small>${S.ps[q].jail} uscita di prigione</small>`:''}</p>${x.length?`<div class="chips">${Object.keys(GR).flatMap(g=>inG(g).filter(i=>S.own[i]===q)).map(i=>`<button data-a="prop" data-i="${i}"${S.mo[i]?' class="mo"':''}><i style="background:${GR[BO[i][1]][1]}"></i>${esc(BO[i][0])}${lvl(S,i)?`<b>${lvl(S,i)===5?'albergo':lvl(S,i)+(lvl(S,i)===1?' casa':' case')}</b>`:''}${S.mo[i]?'<b>ipotecata</b>':''}</button>`).join('')}</div>`:S.ps[q].out?'':'<p class="mut">Nessuna proprietà</p>'}</div>`}).join('')}`;
+ const k=stock(S);h+=`<p class="mut" style="margin-top:12px">${S.st==='end'?'':'I saldi sono privati. '}In Banca: ${k.c} case e ${k.a} alberghi.</p>`;
+ if(!me.out&&S.st==='play')h+=btn('Dichiara bancarotta','sheet',{s:'bust'},'warn');
+ return h}
+function card(i,own){const c=cp(S,i),o=S.own[i],l=lvl(S,i),G=inG(c.g);return`<button class="b${S.mo[i]?' mo':''}" data-a="prop" data-i="${i}"><em style="background:${GR[c.g][1]}">${l===5?'<s class="h"></s>':'<s></s>'.repeat(l)}</em><strong>${esc(c.n)}</strong><span${o?' class="own"':''}>${own?(S.mo[i]?'Ipotecata':full(S,i)?'Serie completa':`Serie: ${G.filter(j=>S.own[j]===o).length} di ${G.length}`):o?`<i style="background:${col(o)}"></i>${nm(o)}${S.mo[i]?', ipotecata':''}`:S.auc?.i===i?'All\'asta':'Libera, '+M(c.price)}</span></button>`}
+const reg=()=>`<h2>Registro</h2><ul class="log">${S.log.map(l=>`<li><time>${new Date(l.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</time><span>${esc(l.x)}</span></li>`).join('')}</ul>`;
+function banca(){
+ const u=JSON.parse(doc.u||'[]').at(-1),ps=Object.keys(S.ps).map(p=>[p,S.ps[p].n]);
+ return`<h2>Annulla l'ultima mossa</h2>${u?`<p>${esc(u.x)}</p>${btn('Annulla questa mossa','undo',{id:u.id},'warn')}`:'<p class="mut">Niente da annullare.</p>'}
+ <h2>Correggi un saldo</h2><div class="row">${sel('fixP',alive(S).map(p=>[p,S.ps[p].n]))}${`<input id="f-fixAmt" data-k="fixAmt" value="${esc(D.fixAmt??'')}" placeholder="50 o -50" aria-label="Cifra da aggiungere o togliere" autocomplete="off">`}${btn('Correggi','adj')}</div><p class="mut" style="margin-top:8px">Scrivi quanto aggiungere, o con il meno davanti quanto togliere. Il totale resta privato.</p>
+ <h2>Cosa mostra la TV</h2><p class="mut">Vale per tutti i dispositivi entrati come visualizzatori.</p>${Object.entries(PAN).map(([k,l])=>`<label class="chk"><input type="checkbox" id="tv-${k}" data-tv="${k}"${S.tv.on[k]?' checked':''}><span>${l}</span></label>`).join('')}
+ <h2>Pedine sul tabellone</h2>${pmSel()}
+ <h2>Telefono scarico?</h2><p class="mut">Scollegalo e muoverai tu i soldi di quel giocatore. Vedrai anche il suo saldo.</p>${ps.some(([p])=>p!==doc.b&&linked(p)&&!S.ps[p].out)?`<div class="row">${sel('unl',ps.filter(([p])=>p!==doc.b&&linked(p)&&!S.ps[p].out))}${btn('Scollega','unlink')}</div>`:'<p>Nessun altro telefono collegato.</p>'}
+ <h2>Correggi un borgo</h2><p class="mut">Proprietario, edifici, ipoteca o valori del contratto.</p><div class="row">${sel('fixI',BO.map((b,i)=>[String(i),b[0]]))}${btn('Apri','sheet',{s:'fix'})}</div>
+ <h2>Passa il ruolo di Banchiere</h2><div class="row">${sel('newB',ps.filter(([p])=>p!==doc.b))}${btn('Passa il ruolo','banker')}</div>
+ <h2>Fine della partita</h2><p class="mut">Se smettete prima della bancarotta, vince il patrimonio più alto e compaiono saldi e grafico.</p>${S.st==='play'?btn('Termina la partita adesso','sheet',{s:'finish'}):'<p>La partita è finita.</p>'}
+ <h2>Chiudi tutto</h2>${btn('Elimina la partita','sheet',{s:'del'},'warn')}`}
+/* ---------- FINESTRE ---------- */
+function rentBox(i,mineP){
+ const c=cp(S,i),py=mineP?(D.askTo||others(P())[0]?.[0]):P();let h='',ok=1,n;
+ if(c.g==='societa'&&D.dice===undefined&&!D.card&&S.dice?.p===py&&!S.dice.x)D.dice=String(S.dice.d[0]+S.dice.d[1]);
+ if(c.g==='societa')h+=`<label>Totale dei dadi${inp('dice','Da 2 a 12')}</label>${mineP?'':btn('Lancia i dadi per la carta','rollCard')}`;
+ if(!c.str)h+=chk('card',c.g==='stazione'?'Carta Imprevisti: affitto doppio':'Carta Imprevisti: 10 volte i dadi');
+ try{n=rent(S,i,D.dice,D.card)}catch(e){ok=0}
+ return h+(mineP?`<label>Chi deve pagare?${sel('askTo',others(P()))}</label>${btn('Chiedi l\'affitto'+(ok?': '+M(n):''),'askRent',{i},'main')}`:btn('Paga l\'affitto'+(ok?': '+M(n):''),'rent',{i},'main'))}
+const hereBtn=k=>k==null||S.pm==='off'||S.st!=='play'||S.ps[P()].out?'':`<div class="acts">${btn('Porta qui la mia pedina','moveTo',{k,fwd:1})}</div>`;
+const SH={
+ show(){const o=show();return['Cosa mostrare',Object.entries(PAN).map(([k,l])=>`<label class="chk"><input type="checkbox" id="sh-${k}" data-show="${k}"${o[k]?' checked':''}><span>${l}</span></label>`).join('')+(isView()?`<div class="acts">${btn('Schermo intero','full',{},'main')}${btn('Entra come giocatore','beP')}${btn('Esci','leave')}</div>`:'<p class="mut">La scelta vale solo per questo telefono.</p>')]},
+ finish(){return['Termina la partita',`<p>Vince chi ha il patrimonio più alto: soldi, proprietà ed edifici. I saldi diventano visibili a tutti.</p>${btn('Termina e mostra la classifica','finish',{},'warn')}`]},
+ move(){return['Sposta la pedina',`<label>Dove?${sel('sq',SQ.map((x,k)=>[String(k),`${k}. ${sqN(k)}`]))}</label><p class="mut">Se superi il Via, l'app ti propone di incassare 200.</p><div class="acts">${btn('Avanza fin qui','moveTo',{fwd:1},'main')}${btn('Vai qui senza passare dal Via','moveTo')}</div>`]},
+ sq(){const k=sheet.k,t={Via:'Ritiri 200 quando passi o ti fermi qui.',Probabilità:'Pesca una carta Probabilità.',Imprevisti:'Pesca una carta Imprevisti.',Arcevia:'Paghi 200 alla Banca.',Grottammare:'Paghi 100 alla Banca.',Prigione:'Sei solo in transito, se non ti ci hanno mandato.',Parcheggio:'Non succede nulla.','In prigione!':'Vai in prigione senza passare dal Via.'}[SQ[k]];return[esc(sqN(k)),`<p>${t}</p>${hereBtn(k)}`]},
+ luoghi(){const p=P(),f=i=>filt==='tutti'||!S.own[i];let h=`<div class="two">${[['tutti','Tutti'],['liberi','Solo liberi']].map(([k,l])=>btn(l,'filt',{f:k},filt===k?'main':'')).join('')}</div>`,any=0;
+  for(const g in GR){const x=inG(g).filter(f);if(x.length){any=1;h+=`<h3 style="margin-top:18px">${GR[g][0]}</h3><div class="g">${x.map(i=>card(i)).join('')}</div>`}}
+  return['Su quale borgo sei?',h+(any?'':'<p style="margin-top:16px">Non ci sono più borghi liberi.</p>')]},
+ prop(){const i=sheet.i,c=cp(S,i),o=S.own[i],p=P(),l=lvl(S,i),me=S.ps[p],play=S.st==='play'&&!me.out;
+  let t='',a='';
+  if(c.str){const f=o&&full(S,i);t=[['Affitto',c.r[0],o&&!f],['Con la serie completa',c.r[0]*2,f&&!l],['Con 1 casa',c.r[1],l===1],['Con 2 case',c.r[2],l===2],['Con 3 case',c.r[3],l===3],['Con 4 case',c.r[4],l===4],['Con albergo',c.r[5],l===5],['Costo di una casa o albergo',c.h]].map(r=>`<tr${r[2]&&!S.mo[i]?' class="now"':''}><td>${r[0]}</td><td>${M(r[1])}</td></tr>`).join('')}
+  else if(c.g==='stazione'){const n=o?inG('stazione').filter(j=>S.own[j]===o).length:0;t=[25,50,100,200].map((v,k)=>`<tr${n===k+1&&!S.mo[i]?' class="now"':''}><td>${k?`Con ${k+1} Piccoli Borghi`:'Con 1 Piccolo Borgo'}</td><td>${M(v)}</td></tr>`).join('')}
+  else t='<tr><td>Con una delle due</td><td>dadi × 4</td></tr><tr><td>Con Visso e Gradara</td><td>dadi × 10</td></tr>';
+  t+=`<tr><td>Prezzo</td><td>${M(c.price)}</td></tr><tr><td>Valore dell'ipoteca</td><td>${M(mortV(S,i))}</td></tr>`;
+  if(play){if(!o){if(S.auc?.i===i)a='<p>È all\'asta: chiudi questa finestra per fare la tua offerta.</p>';else a=btn('Compra per '+M(c.price),'buy',{i},'main')+btn('Non la voglio: all\'asta','auc',{i})}
+  else if(o!==p)a=(S.mo[i]?'<p>È ipotecata: non paghi nulla.</p>':rentBox(i))+btn('Proponi uno scambio','tradeFor',{i});
+  else{if(S.mo[i])a=btn('Riscatta per '+M(liftV(S,i)),'lift',{i},'main');else{a=rentBox(i,1);
+   const b=l===4?'albergo':'casa',k=stock(S);if(spots(S,p,b).includes(i)&&(b==='casa'?k.c:k.a)===1)a+=`<p>È l'ultim${b==='casa'?'a casa':'o albergo'} in Banca: se interessa anche ad altri, va all'asta.</p>`+btn("Apri l'asta",'aucB',{b});
+   if(c.str&&full(S,i)&&l<5)a+=btn(`Costruisci ${l===4?'un albergo':'una casa'}: ${M(c.h)}`,'build',{i});
+   if(l)a+=btn(`Vendi ${l===5?'l\'albergo':'una casa'}: +${M(Math.floor(c.h/2))}`,'sell',{i});
+   if(built(S,i))a+=btn('Vendi tutti gli edifici della serie','sellAll',{i});else a+=btn('Ipoteca: +'+M(mortV(S,i)),'mort',{i})}}}
+  return[esc(c.n),`<div class="band" style="background:${GR[c.g][1]}"></div><p><strong>${o?'Di '+nm(o):'Libera'}${S.mo[i]?', ipotecata':''}</strong>${l?`, ${l===5?'albergo':l===1?'1 casa':l+' case'}`:''}. <span class="mut">Hai ${M(me.cash)}.</span></p><div class="acts">${a}</div>${hereBtn(sheet.k)}<table>${t}</table>`]},
+ give(){return['Paga un giocatore',`<label>A chi?${sel('to',others(P()))}</label><label>Quanto?${inp('amt','Importo')}</label><div class="acts">${btn('Paga','give',{},'main')}${btn('Chiedi questa cifra a lui','ask')}</div>`]},
+ deck(){const j=S.ps[P()].jail,l=m=>`<div class="acts">${CARTE.map((k,c)=>k[0]===m?btn(esc(k[1]),'pick',{c}):'').join('')}</div>`;D.deck=D.deck||'i';
+  return['Che carta hai pescato?',`<div class="two">${btn('Imprevisti','mazzo',{m:'i'},D.deck==='i'?'main':'')}${btn('Probabilità','mazzo',{m:'p'},D.deck==='p'?'main':'')}</div>${l(D.deck)}`]},
+ via(){const k=CARTE[sheet.c][2].via;return[k<0?'Avanza con la carta':'Avanza fino a '+BO[k][0],`<p>Sposta la pedina sul tabellone. Sei passato dal Via?</p><div class="acts">${btn('Sì: incasso 200','cardVia',{c:sheet.c,via:'1'},'main')}${btn('No','cardVia',{c:sheet.c,via:''})}</div>`]},
+ near(){return['Dove sei arrivato?',`<p>${sheet.g==='societa'?'Se è di un altro, lancia i dadi e paga 10 volte il risultato.':'Se è di un altro, paghi il doppio dell\'affitto.'} Se è libera puoi comprarla.</p><div class="g">${inG(sheet.g).map(i=>card(i).replace('data-a="prop"','data-a="nearGo"')).join('')}</div>${btn('Sono passato dal Via: +200','in',{amt:200,why:'passaggio dal Via',stay:1})}`]},
+ cards(){const j=S.ps[P()].jail;return['Altro importo',`<label>Importo${inp('amt','Importo')}</label><div class="two">${btn('Incasso dalla Banca','in')}${btn('Pago alla Banca','out')}${btn('Pago a ognuno','giveAll')}${btn('Chiedo a ognuno','askAll')}</div>
+  <h3 style="margin:22px 0 8px">Uscite gratis di prigione</h3><div><button data-a="jailUse"${j?'':' disabled'}>Uso la carta (${j})</button></div>`]},
+ trade(){const p=P(),o=others(p),q=(sel('to',o),D.to),list=(w,x)=>mine(S,w).map(i=>{const b=built(S,i);return b?'':chk(x+i,esc(BO[i][0])+(S.mo[i]?' (ipotecata)':''),`<i style="background:${GR[BO[i][1]][1]}"></i>`)}).join(''),
+  side=(w,x)=>`<div class="pick">${list(w,x)||'<p class="mut" style="margin:8px 0">Nessuna proprietà scambiabile.</p>'}</div><div class="two"><label>Soldi${inp(x+'c','0')}</label>${S.ps[w].jail?`<label>Carte prigione${inp(x+'j','0')}</label>`:''}</div>`;
+  return['Proponi uno scambio',`<label>Con chi?${sel('to',o)}</label><h3>Dai</h3>${side(p,'g')}<h3 style="margin-top:16px">Ricevi da ${nm(q)}</h3>${side(q,'r')}<p class="mut">Le serie con case o alberghi non compaiono: prima vanno venduti gli edifici.</p>${btn('Invia la proposta','trade',{},'main')}`]},
+ bust(){return['Dichiara bancarotta',`<p>Esci dalla partita. Gli edifici si vendono a metà prezzo, poi tutto passa a chi devi pagare.</p><label>A chi devi i soldi?${sel('to',[['','Alla Banca: proprietà all\'asta'],...others(P())])}</label>${btn('Conferma la bancarotta di '+nm(P()),'bust',{},'warn')}`]},
+ del(){return['Elimina la partita',`<p>Saldi, proprietà e registro vengono cancellati per tutti. Non si può annullare.</p>${btn('Elimina per sempre','del',{},'warn')}`]},
+ fix(){const i=+D.fixI,c=cp(S,i);return[esc(c.n),`<h3>Situazione</h3><label>Proprietario${sel('xo',[['','Nessuno'],...alive(S).map(p=>[p,S.ps[p].n])])}</label>${c.str?`<label>Edifici${sel('xl',[['0','Nessuno'],['1','1 casa'],['2','2 case'],['3','3 case'],['4','4 case'],['5','Albergo']])}</label>`:''}${chk('xm','Ipotecata')}<div class="acts">${btn('Salva la situazione','setProp',{i},'main')}</div>
+  <h3>Valori del contratto</h3><p class="mut">Restano salvati su questo telefono anche per le prossime partite che crei.</p><div class="two"><label>Prezzo${inp('cp')}</label>${c.str?`<label>Costo di una casa${inp('ch')}</label>${['Affitto','1 casa','2 case','3 case','4 case','Albergo'].map((l,k)=>`<label>${l}${inp('c'+k)}</label>`).join('')}`:''}</div>${btn('Salva il contratto','contract',{i})}`]}
+};
+function openSheet(n,x={}){sheet={n,...x};if(n==='fix'){const i=+D.fixI,c=cp(S,i);Object.assign(D,{xo:S.own[i]||'',xl:String(lvl(S,i)),xm:!!S.mo[i],cp:c.price,ch:c.h});(c.r||[]).forEach((v,k)=>D['c'+k]=v)}render();$('.sh').scrollTop=0;$('.sh button').focus({preventScroll:true})}
+function closeSheet(){sheet=null;const k=['name','fixP','fixI','newB','unl'];for(const x in D)if(!k.includes(x))delete D[x]}
+/* ---------- DISEGNO ---------- */
+let homeMsg='';
+function render(){
+ const f=document.activeElement?.id,ae=document.activeElement,pos=ae?.selectionStart,sc=$('.sh')?.scrollTop,bs=$('#bs'),bx=bs?.scrollLeft,by=bs?.scrollTop;let h;
+ if(!code||!doc)h=code&&doc===undefined?'<div class="home"><div class="wrap"><h1>Cassa dei Borghi</h1><p>Cerco la partita…</p></div></div>':home(homeMsg);
+ else if(isView())h=tv();
+ else if(!myId())h=gate();
+ else if(S.st==='lobby')h=lobby();
+ else{const p=P(),me=S.ps[p],bk=isBank();if(tab==='banca'&&!bk)tab='gioco';
+  const n=S.asks.filter(x=>x.from===p).length+S.offers.filter(x=>x.to===p).length+S.dues.filter(x=>x.p===p).length+S.wins.filter(x=>x.p===p).length+(S.auc&&!S.auc.out.includes(p)?1:0);
+  h=`${online?'':'<div class="off" role="alert">Sei senza connessione: le mosse sono in pausa.</div>'}<header><div class="wrap"><div class="top"><span>${nm(p)}${me.out?' (fuori dal gioco)':''}</span>${btn(esc(code),'share')}</div><div class="num bal">${fmt(me.cash)}<span>M</span></div>${bk&&alive(S).some(q=>!linked(q))?`<select id="f-as" data-as aria-label="Per chi stai agendo">${[...new Set([myId(),...alive(S).filter(q=>!linked(q))])].map(q=>`<option value="${q}"${q===p?' selected':''}>${q===myId()?'Agisco per me':'Agisco per '+nm(q)}</option>`).join('')}</select>`:''}</div></header>
+  <main class="wrap">${tab==='gioco'?gioco(p):tab==='tavola'?tavola():tab==='registro'?reg():banca()}</main>
+  <nav aria-label="Schede"><div>${[['gioco','Gioco'],['tavola','Tabellone'],['registro','Registro'],...(bk?[['banca','Banca']]:[])].map(([k,l])=>`<button data-a="tab" data-t="${k}" aria-current="${tab===k}">${l}${k==='gioco'&&n?`<b>${n}</b>`:''}</button>`).join('')}</div></nav>`}
+ $('#app').innerHTML=h;if(bx||by){const x=$('#bs');if(x){x.scrollLeft=bx;x.scrollTop=by}}
+ const e=$('#sheet');if(sheet&&S&&(isView()?sheet.n==='show':myId()&&S.st!=='lobby')){const[t,b]=SH[sheet.n]();e.innerHTML=`<div class="sh" role="dialog" aria-modal="true" aria-label="${t}"><div class="hd"><h2>${t}</h2>${btn('Chiudi','close')}</div>${b}</div>`;e.hidden=false;$('.sh').scrollTop=sc||0}else{e.hidden=true;e.innerHTML=''}
+ document.body.style.overflow=e.hidden?'':'hidden';
+ if(f){const x=document.getElementById(f);if(x){x.focus({preventScroll:true});if(pos!=null)try{x.setSelectionRange(pos,pos)}catch{}}}
+}
+/* ---------- AZIONI ---------- */
+function open(c){
+ off?.();code=c;doc=undefined;S=null;lastLog=null;homeMsg='';as=null;tab='gioco';render();
+ off=net.listen(c,d=>{
+  if(!d){if(doc!==null){doc=null;S=null;if(!creating){homeMsg=`La partita ${c} non esiste o è stata eliminata.`;if(store.get('cdb-last')===c)store.set('cdb-last',null);code=null;sheet=null;location.hash&&history.replaceState(null,'',location.pathname+location.search);const o=off;setTimeout(()=>o?.())}render()}return}
+  doc={m:{},...d};S=norm(JSON.parse(d.s));
+  if(myId()||isView())store.set('cdb-last',c);if(isView())awake();
+  if(auto&&!doc.m[net.uid]){const q=auto;auto=null;if(q==='watch')setTimeout(()=>send({t:'watch'}));else if(S.st==='lobby'&&D.name)setTimeout(()=>send({t:'join',name:D.name}))}
+  const l=S.log[0],k=l?l.t+l.x:'';if(lastLog!==null&&k!==lastLog&&l&&myId())toast(l.x);lastLog=k;
+  const p=myId();if(p){let nw=0;[...S.asks.filter(x=>x.from===p),...S.offers.filter(x=>x.to===p)].forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);nw=1}});if(nw)try{navigator.vibrate?.(200)}catch{}}
+  if(as&&(!S.ps[as]||S.ps[as].out||linked(as)))as=null;
+  render()},()=>{homeMsg='Firebase ha rifiutato l\'accesso: controlla di aver pubblicato le regole del database.';code=null;doc=null;render()});
+}
+let creating=false;
+async function send(a){
+ if(busy)return false;if(!online){toast('Sei senza connessione: riprova tra poco.',1);return false}
+ busy=true;let err=null;
+ try{await net.tx(code,d=>{err=null;if(d===null)return d;try{return step(d,net.uid,a)}catch(e){err=e;return undefined}});if(err)throw err;return true}
+ catch(e){toast(/permission/i.test(e.message)?'Firebase ha rifiutato la mossa: controlla le regole del database.':e.message,1);return false}
+ finally{busy=false}}
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return[...crypto.getRandomValues(new Uint8Array(6))].map(x=>A[x%32]).join('')};
+async function create(){
+ const s=newGame('x',JSON.parse(store.get('cdb-ov')||'{}'));let n;try{n=cleanName({ps:{}},D.name)}catch(e){return toast(e.message,1)}
+ if(!online)return toast('Sei senza connessione: riprova tra poco.',1);
+ s.ps.p1.n=n;creating=true;const c=newCode();open(c);
+ try{let hit=false;await net.tx(c,d=>{hit=!!d;return d?undefined:{b:'p1',m:{[net.uid]:'p1'},s:JSON.stringify(s),u:'[]'}});if(hit)throw new Error('Riprova: codice già usato.')}
+ catch(e){off?.();code=null;doc=null;homeMsg=/permission/i.test(e.message)?'Firebase ha rifiutato la partita: controlla di aver pubblicato le regole del database.':e.message;render()}
+ creating=false}
+const go=c=>{c=String(c||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c))return toast('Il codice ha 6 caratteri.',1);open(c)};
+const num=(k)=>{const v=String(D[k]??'').replace(/[.\s]/g,'');return v};
+const side=x=>({props:Object.keys(D).filter(k=>D[k]===true&&new RegExp('^'+x+'\\d+$').test(k)).map(k=>+k.slice(1)),cash:num(x+'c')||0,jail:num(x+'j')||0});
+async function share(){const u=location.href.split('#')[0]+'#'+code,t={title:'Cassa dei Borghi',text:'Entra nella partita '+code,url:u};
+ try{if(navigator.share)return await navigator.share(t)}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);toast('Link copiato')}catch{toast('Codice partita: '+code)}}
+let wl;async function awake(){try{if(!wl||wl.released)wl=await navigator.wakeLock?.request('screen')}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&doc&&isView())awake()});
+const LOCAL={create,enter(){auto=D.watch?'watch':'join';asPlayer=false;D.watch=false;go(D.code)},
+ zoom(){zoom=!zoom;render()},fin(d){fin=d.v;render()},full(){document.documentElement.requestFullscreen?.().catch(()=>toast('Questo browser non lo permette.',1));closeSheet();render()},beP(){asPlayer=true;closeSheet();D.watch=false;render()},
+ sq(d){if(isView())return;const k=+d.k;openSheet(typeof SQ[k]==='number'?'prop':'sq',{k,i:SQ[k]})},deckAt(d){D.deck=d.m;openSheet('deck')},
+ moveTo(d){return run('move',{sq:d.k!=null?+d.k:+D.sq,fwd:!!d.fwd})},resume:()=>go(store.get('cdb-last')),share,
+ leave(){off?.();off=null;code=null;doc=null;S=null;sheet=null;asPlayer=false;auto=null;homeMsg='';history.replaceState(null,'',location.pathname+location.search);render()},
+ tab(d){tab=d.t;scrollTo(0,0);render()},
+ filt(d){filt=d.f;render();$('.sh').scrollTop=0},sheet(d){openSheet(d.s)},close(){closeSheet();render()},prop(d){openSheet('prop',{i:+d.i})},
+ tradeFor(d){const i=+d.i,o=S.own[i];closeSheet();D.to=o;D['r'+i]=true;openSheet('trade')},
+ counter(d){const o=S.offers.find(o=>o.id===d.id);if(!o)return;closeSheet();D.to=o.from;o.get.props.forEach(i=>D['g'+i]=true);o.give.props.forEach(i=>D['r'+i]=true);if(o.get.cash)D.gc=o.get.cash;if(o.give.cash)D.rc=o.give.cash;if(o.get.jail)D.gj=o.get.jail;if(o.give.jail)D.rj=o.give.jail;openSheet('trade',{re:o.id})},
+ mazzo(d){D.deck=d.m;render();$('.sh').scrollTop=0},async pick(d){const c=+d.c,e=CARTE[c][2],on=S.pm!=='off',o=S.pos[P()]||0;
+  if(on&&e.near){const q=inG(e.near).map(i=>SQ.indexOf(i)),k=q.find(k=>k>o)??q[0];if(await send({t:'move',p:P(),sq:k,fwd:true})){closeSheet();D.card=true;D.dice='';openSheet('prop',{i:SQ[k]})}return}
+  if(on&&e.via>0)return run('card',{c,sq:SQ.indexOf(e.via)});if(on&&e.via)return openSheet('move');
+  if(e.near){sheet={n:'near',g:e.near};return render()}if(e.via){sheet={n:'via',c};return render()}return run('card',{c})},
+ cardVia(d){return run('card',{c:+d.c,via:!!d.via})},nearGo(d){D.card=true;D.dice='';openSheet('prop',{i:+d.i})},
+ async rollCard(){D.card=true;const v=[d6(),d6()];if(await send({t:'roll',d:v,x:1,p:P()})){D.dice=String(v[0]+v[1]);render()}},
+ async del(){try{await net.del(code)}catch(e){toast(e.message,1)}}};
+const META=['join','claim','claimOk','claimNo','kick','add','banker','undo','start','unlink','watch','pm','finish'],KEEP=['build','sell','mort','sellAll','lift'];
+async function run(t,d){
+ if(LOCAL[t])return LOCAL[t](d);
+ const a={t,...d};delete a.a;if(d.i!=null)a.i=+d.i;
+ if(META.includes(t)){if(t==='join')a.name=D.name;if(t==='add')a.name=D.add;if(t==='banker')a.who=D.newB;if(t==='unlink')a.who=D.unl}
+ else{a.p=P();
+  if(a.amt==null)a.amt=num(t==='bid'?'bid':t==='adj'?'fixAmt':'amt');else a.amt=+a.amt;
+  if(['give','ask','trade','bust'].includes(t))a.to=D.to;if(t==='askRent')a.to=D.askTo;
+  if(['rent','askRent'].includes(t)){a.dice=num('dice');a.card=!!D.card}
+  if(t==='roll'){a.d=[d6(),d6()];delete a.amt}
+  if(t==='trade'){a.give=side('g');a.get=side('r');if(sheet?.re)a.re=sheet.re}
+  if(t==='adj')a.p=D.fixP;
+  if(t==='setProp')Object.assign(a,{own:D.xo,lv:D.xl||0,mo:!!D.xm});
+  if(t==='contract')Object.assign(a,{price:num('cp'),h:num('ch'),r:[0,1,2,3,4,5].map(k=>num('c'+k))});
+  if(['setProp','contract'].includes(t))delete a.p}
+ const ok=await send(a);if(!ok)return;
+ if(t==='watch'||t==='join'||t==='claim'){asPlayer=t!=='watch'&&asPlayer;D.watch=false}
+ if(t==='contract')store.set('cdb-ov',JSON.stringify(S.ov));
+ if(t==='add')D.add='';if(t==='bid')D.bid='';if(t==='adj')D.fixAmt='';
+ if(sheet&&!KEEP.includes(t)&&!d.stay){closeSheet();if(['trade','buy','rent','askRent'].includes(t))tab='gioco'}
+ render()}
+document.addEventListener('click',e=>{if(e.target.id==='sheet'){closeSheet();return render()}const b=e.target.closest('[data-a]');if(b&&!b.disabled)run(b.dataset.a,{...b.dataset})});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;D[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+ if(k==='to'&&sheet?.n==='trade'){for(const x in D)if(/^r(\d+|c|j)$/.test(x))delete D[x];render()}else if(k==='dice'||k==='card'||k==='watch'&&doc)render()});
+document.addEventListener('change',e=>{const w=e.target.dataset;if(w.show){if(isView())show()[w.show]=e.target.checked;else store.set('cdb-show',JSON.stringify({...mySh(),[w.show]:e.target.checked}));return render()}if(w.tv)return send({t:'tv',k:w.tv}).then(render);if('as'in e.target.dataset){as=e.target.value===myId()?null:e.target.value;closeSheet();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){closeSheet();render()}});
+document.addEventListener('pointermove',e=>{const c=e.target.closest?.('#chart'),t=$('#tip');if(!t)return;const x=$('#xh');if(!c){t.hidden=true;x.setAttribute('visibility','hidden');return}
+ const b=c.getBoundingClientRect(),L=+c.dataset.l,w=+c.dataset.w,vb=c.querySelector('svg').viewBox.baseVal.width,mx=(e.clientX-b.left)*vb/b.width,N=S.h.length-1,i=Math.max(0,Math.min(N,Math.round((mx-L)/w*N))),ids=Object.keys(S.ps),q=S.h[i],px=L+(N?w*i/N:0);
+ x.setAttribute('x1',px);x.setAttribute('x2',px);x.setAttribute('visibility','visible');t.innerHTML=ids.map((p,j)=>`${whoI(p)}: <b>${fmt(q[fin==='c'?j:j+ids.length])}</b>`).join('<br>');t.hidden=false;const l=px*b.width/vb;t.style.left=Math.max(0,l+12+t.offsetWidth>b.width?l-t.offsetWidth-12:l+12)+'px'});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(doc&&(isView()||S.st==='end')&&!document.activeElement?.matches('input'))render()},200)});
+addEventListener('hashchange',()=>{const c=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{6}$/.test(c)&&c!==code)open(c)});
+try{
+ net=window.FIREBASE_CONFIG?await fireNet(window.FIREBASE_CONFIG):localNet();
+ let first=true;net.conn(v=>{if(first&&!v){first=false;setTimeout(()=>{if(!conn){online=false;render()}},6000);return}first=false;conn=v;if(online!==v){online=v;render()}});
+ const c=location.hash.slice(1).toUpperCase();/^[A-Z0-9]{6}$/.test(c)?open(c):render();
+}catch(e){
+ const t=/admin-restricted|operation-not-allowed|configuration-not-found/.test(e.code||e.message)?'Attiva l\'accesso anonimo in Firebase Authentication.':/api-key/.test(e.code||'')?'La chiave apiKey in config.js non è valida.':/import|fetch|network/i.test(e.message)?'Non riesco a collegarmi: controlla internet e ricarica la pagina.':e.message;
+ $('#app').innerHTML=`<div class="home"><div class="wrap"><h1>Cassa dei Borghi</h1><div class="card" role="alert">${esc(t)}</div></div></div>`}
+var conn;
+</script>
+</body>
+</html>
